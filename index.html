@@ -32,7 +32,7 @@
 <body>
 
 <div class="card">
-  <h2>Form Rekapan Briefing</h2>
+  <h2>Form Rekapan Briefing 2002 SMT</h2>
   <form id="briefingForm">
     <div class="form-group">
       <label for="tanggal">Tanggal</label>
@@ -116,4 +116,92 @@
     const status = document.getElementById('status');
     
     // Ambil multiple choice action plan
-    const actionPlan
+    const actionPlanSelect = document.getElementById('actionPlan');
+    const selectedActionPlans = Array.from(actionPlanSelect.selectedOptions).map(opt => opt.value).join(", ");
+
+    const payload = {
+      tanggal: document.getElementById('tanggal').value,
+      shift: document.getElementById('shift').value,
+      notulen: document.getElementById('notulen').value,
+      peserta: document.getElementById('peserta').value,
+      isiBriefing: document.getElementById('isiBriefing').value,
+      actionPlan: selectedActionPlans
+    };
+
+    btn.disabled = true;
+    btn.innerText = "Mengirim...";
+    status.innerText = "";
+
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+    .then(() => {
+      status.style.color = "green";
+      status.innerText = "✓ Rekapan berhasil disimpan ke Google Sheets!";
+      
+      // Simpan ke Local Storage untuk statistik riwayat
+      saveToLocalHistory(payload);
+      renderRekap();
+
+      // Reset Form
+      document.getElementById('briefingForm').reset();
+      document.getElementById('tanggal').valueAsDate = new Date();
+    })
+    .catch(err => {
+      status.style.color = "red";
+      status.innerText = "X Gagal mengirim data. Coba lagi.";
+      console.error(err);
+    })
+    .finally(() => {
+      btn.disabled = false;
+      btn.innerText = "Kirim Rekapan";
+    });
+  });
+
+  // Fungsi menyimpan riwayat di Browser
+  function saveToLocalHistory(data) {
+    let history = JSON.parse(localStorage.getItem('briefing_history') || '[]');
+    history.push(data);
+    localStorage.setItem('briefing_history', JSON.stringify(history));
+  }
+
+  // Fungsi Menampilkan Ringkasan Rekap
+  function renderRekap() {
+    let history = JSON.parse(localStorage.getItem('briefing_history') || '[]');
+    
+    // 1. Total Keseluruhan
+    document.getElementById('countTotal').innerText = history.length;
+
+    // 2. Total Bulan Ini
+    const now = new Date();
+    const currentMonth = now.toISOString().slice(0, 7); // Format YYYY-MM
+    const countThisMonth = history.filter(item => item.tanggal && item.tanggal.startsWith(currentMonth)).length;
+    document.getElementById('countMonth').innerText = countThisMonth;
+
+    // 3. Key Points Hari Ini
+    const todayStr = now.toISOString().slice(0, 10); // Format YYYY-MM-DD
+    const todayData = history.filter(item => item.tanggal === todayStr);
+
+    const todayContainer = document.getElementById('todayBriefings');
+    if (todayData.length === 0) {
+      todayContainer.innerHTML = '<small style="color:#888;">Belum ada input briefing untuk hari ini.</small>';
+    } else {
+      todayContainer.innerHTML = todayData.map(item => `
+        <div class="today-summary">
+          <div class="brief-item">
+            <span class="badge ${item.shift === 'Pagi' ? 'badge-pagi' : 'badge-siang'}">Shift ${item.shift}</span>
+            <strong>${item.notulen}</strong> (${item.peserta} Peserta)
+            <p style="margin: 5px 0; font-size: 13px;"><strong>Isi:</strong> ${item.isiBriefing}</p>
+            <small><strong>Action Plan:</strong> ${item.actionPlan}</small>
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+</script>
+
+</body>
+</html>
