@@ -5,15 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Rekapan Briefing Harian</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 600px; margin: 20px auto; padding: 0 15px; background-color: #f4f6f8; }
-    .card { background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-    h2 { margin-top: 0; color: #333; text-align: center; }
+    body { font-family: Arial, sans-serif; max-width: 650px; margin: 20px auto; padding: 0 15px; background-color: #f4f6f8; color: #333; }
+    .card { background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    h2, h3 { margin-top: 0; color: #2c3e50; text-align: center; }
     .form-group { margin-bottom: 15px; }
     label { display: block; font-weight: bold; margin-bottom: 5px; color: #555; }
     input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; font-size: 14px; }
+    select[multiple] { height: 110px; }
+    small { color: #666; font-size: 12px; }
     button { width: 100%; padding: 12px; background-color: #28a745; color: white; border: none; border-radius: 5px; font-size: 16px; font-weight: bold; cursor: pointer; }
     button:disabled { background-color: #94d3a2; }
     #status { margin-top: 15px; text-align: center; font-weight: bold; }
+    
+    /* Stats & Rekap Styling */
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+    .stat-box { background: #eef2f5; padding: 15px; border-radius: 8px; text-align: center; }
+    .stat-number { font-size: 24px; font-weight: bold; color: #007bff; margin-top: 5px; }
+    .today-summary { background: #fdf8e6; border-left: 4px solid #f39c12; padding: 12px; margin-top: 10px; border-radius: 4px; }
+    .brief-item { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed #ccc; }
+    .brief-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .badge { display: inline-block; padding: 3px 8px; font-size: 11px; border-radius: 4px; font-weight: bold; color: #fff; }
+    .badge-pagi { background-color: #e67e22; }
+    .badge-siang { background-color: #2980b9; }
   </style>
 </head>
 <body>
@@ -41,19 +54,18 @@
     </div>
 
     <div class="form-group">
-      <label for="peserta">Peserta Briefing</label>
-      <input type="text" id="peserta" placeholder="Contoh: Tim Sales, Kasir, Warehouse..." required>
+      <label for="peserta">Jumlah Peserta Briefing (Orang)</label>
+      <input type="number" id="peserta" min="1" placeholder="Masukkan angka (contoh: 8)" required>
     </div>
 
     <div class="form-group">
-      <label for="isiBriefing">Isi Briefing</label>
-      <textarea id="isiBriefing" rows="4" placeholder="Tuliskan poin-poin hasil briefing di sini..." required></textarea>
+      <label for="isiBriefing">Isi / Key Points Briefing</label>
+      <textarea id="isiBriefing" rows="4" placeholder="Tuliskan poin-poin penting hasil briefing di sini..." required></textarea>
     </div>
 
     <div class="form-group">
-      <label for="actionPlan">Action Plan</label>
-      <select id="actionPlan" required>
-        <option value="">-- Pilih Action Plan --</option>
+      <label for="actionPlan">Action Plan <small>(Bisa pilih lebih dari satu: tahan Ctrl / Cmd)</small></label>
+      <select id="actionPlan" multiple required>
         <option value="Repeat Order">Repeat Order</option>
         <option value="Buat Konten">Buat Konten</option>
         <option value="FU Permintaan Customer">FU Permintaan Customer</option>
@@ -66,12 +78,36 @@
   <div id="status"></div>
 </div>
 
+<!-- DASHBOARD REKAPITULASI -->
+<div class="card">
+  <h3>📊 Ringkasan Rekapan</h3>
+  
+  <div class="stats-grid">
+    <div class="stat-box">
+      <div>Total Briefing Bulan Ini</div>
+      <div class="stat-number" id="countMonth">0</div>
+    </div>
+    <div class="stat-box">
+      <div>Total Keseluruhan</div>
+      <div class="stat-number" id="countTotal">0</div>
+    </div>
+  </div>
+
+  <h4>📌 Key Points Briefing Hari Ini</h4>
+  <div id="todayBriefings">
+    <small>Belum ada input briefing untuk hari ini.</small>
+  </div>
+</div>
+
 <script>
+  // PASTE URL WEB APP GOOGLE APPS SCRIPT KAMU DI SINI:
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwj4uvDWjImdIkwZTZYkuD5xiYT3PQun7hzDO5SnXcLYMWfJ5UB9yfArfaLOqOZwsoIaQ/exec";
+
   // Set tanggal default ke hari ini
   document.getElementById('tanggal').valueAsDate = new Date();
 
-  // PASTE URL WEB APP GOOGLE APPS SCRIPT KAMU DI SINI:
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwj4uvDWjImdIkwZTZYkuD5xiYT3PQun7hzDO5SnXcLYMWfJ5UB9yfArfaLOqOZwsoIaQ/exec";
+  // Load Simpanan Lokal Rekap saat Pertama Dibuka
+  document.addEventListener("DOMContentLoaded", renderRekap);
 
   document.getElementById('briefingForm').addEventListener('submit', function(e) {
     e.preventDefault();
@@ -79,42 +115,5 @@
     const btn = document.getElementById('btnSubmit');
     const status = document.getElementById('status');
     
-    btn.disabled = true;
-    btn.innerText = "Mengirim...";
-    status.innerText = "";
-
-    const payload = {
-      tanggal: document.getElementById('tanggal').value,
-      shift: document.getElementById('shift').value,
-      notulen: document.getElementById('notulen').value,
-      peserta: document.getElementById('peserta').value,
-      isiBriefing: document.getElementById('isiBriefing').value,
-      actionPlan: document.getElementById('actionPlan').value
-    };
-
-    fetch(SCRIPT_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    })
-    .then(() => {
-      status.style.color = "green";
-      status.innerText = "✓ Rekapan berhasil disimpan ke Google Sheets!";
-      document.getElementById('briefingForm').reset();
-      document.getElementById('tanggal').valueAsDate = new Date();
-    })
-    .catch(err => {
-      status.style.color = "red";
-      status.innerText = "X Gagal mengirim data. Coba lagi.";
-      console.error(err);
-    })
-    .finally(() => {
-      btn.disabled = false;
-      btn.innerText = "Kirim Rekapan";
-    });
-  });
-</script>
-
-</body>
-</html>
+    // Ambil multiple choice action plan
+    const actionPlan
