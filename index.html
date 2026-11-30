@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rekapan Briefing Harian</title>
+  <title>Form Briefing Harian</title>
   
   <!-- Import Font Gratis Open-Source (Plus Jakarta Sans) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,7 @@
       max-width: 650px; 
       margin: 20px auto; 
       padding: 0 15px; 
-      background-color: #f4f6f8; 
+      background-color: #ff5a00; 
       color: #333; 
     }
     .card { background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
@@ -32,7 +32,7 @@
       font-size: 14px; 
       font-family: inherit;
     }
-    select[multiple] { height: 110px; }
+    select[multiple] { height: 130px; }
     small { color: #666; font-size: 12px; }
     button { 
       width: 100%; 
@@ -49,6 +49,12 @@
     button:disabled { background-color: #94d3a2; }
     #status { margin-top: 15px; text-align: center; font-weight: 600; }
     
+    /* Input Tambahan Custom Action Plan */
+    #customActionPlanGroup {
+      display: none;
+      margin-top: 10px;
+    }
+
     /* Stats & Rekap Styling */
     .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
     .stat-box { background: #eef2f5; padding: 15px; border-radius: 8px; text-align: center; }
@@ -65,7 +71,7 @@
 <body>
 
 <div class="card">
-  <h2>Form Rekapan Briefing</h2>
+  <h2>Rekap Briefing 2002 SMT</h2>
   <form id="briefingForm">
     <div class="form-group">
       <label for="tanggal">Tanggal</label>
@@ -103,7 +109,13 @@
         <option value="Buat Konten">Buat Konten</option>
         <option value="FU Permintaan Customer">FU Permintaan Customer</option>
         <option value="Blind Counting">Blind Counting</option>
+        <option value="Lainnya">Lainnya (Tulis Sendiri)</option>
       </select>
+      
+      <!-- Input tambahan jika memilih Lainnya -->
+      <div id="customActionPlanGroup">
+        <input type="text" id="customActionPlan" placeholder="Ketik Action Plan lainnya di sini...">
+      </div>
     </div>
 
     <button type="submit" id="btnSubmit">Kirim Rekapan</button>
@@ -139,6 +151,23 @@
   // Set tanggal default ke hari ini
   document.getElementById('tanggal').valueAsDate = new Date();
 
+  // Tampilkan/sembunyikan kolom input manual jika "Lainnya" dipilih
+  const actionPlanSelect = document.getElementById('actionPlan');
+  const customActionPlanGroup = document.getElementById('customActionPlanGroup');
+  const customActionPlanInput = document.getElementById('customActionPlan');
+
+  actionPlanSelect.addEventListener('change', function() {
+    const selectedOptions = Array.from(this.selectedOptions).map(opt => opt.value);
+    if (selectedOptions.includes('Lainnya')) {
+      customActionPlanGroup.style.display = 'block';
+      customActionPlanInput.setAttribute('required', 'true');
+    } else {
+      customActionPlanGroup.style.display = 'none';
+      customActionPlanInput.removeAttribute('required');
+      customActionPlanInput.value = '';
+    }
+  });
+
   // Load Simpanan Lokal Rekap saat Pertama Dibuka
   document.addEventListener("DOMContentLoaded", renderRekap);
 
@@ -148,9 +177,17 @@
     const btn = document.getElementById('btnSubmit');
     const status = document.getElementById('status');
     
-    // Ambil multiple choice action plan
-    const actionPlanSelect = document.getElementById('actionPlan');
-    const selectedActionPlans = Array.from(actionPlanSelect.selectedOptions).map(opt => opt.value).join(", ");
+    // Process Action Plan options
+    let selectedActionPlans = Array.from(actionPlanSelect.selectedOptions).map(opt => opt.value);
+    
+    // Jika ada opsi "Lainnya", ganti dengan teks yang diinput user
+    if (selectedActionPlans.includes('Lainnya')) {
+      selectedActionPlans = selectedActionPlans.filter(item => item !== 'Lainnya');
+      const customVal = customActionPlanInput.value.trim();
+      if (customVal) {
+        selectedActionPlans.push(customVal);
+      }
+    }
 
     const payload = {
       tanggal: document.getElementById('tanggal').value,
@@ -158,7 +195,7 @@
       notulen: document.getElementById('notulen').value,
       peserta: document.getElementById('peserta').value,
       isiBriefing: document.getElementById('isiBriefing').value,
-      actionPlan: selectedActionPlans
+      actionPlan: selectedActionPlans.join(", ")
     };
 
     btn.disabled = true;
@@ -179,8 +216,10 @@
       saveToLocalHistory(payload);
       renderRekap();
 
-      // Reset Form
+      // Reset Form & Input Custom
       document.getElementById('briefingForm').reset();
+      customActionPlanGroup.style.display = 'none';
+      customActionPlanInput.removeAttribute('required');
       document.getElementById('tanggal').valueAsDate = new Date();
     })
     .catch(err => {
