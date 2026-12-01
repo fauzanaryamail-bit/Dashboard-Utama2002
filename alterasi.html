@@ -12,19 +12,19 @@
     .btn-back { display: inline-block; margin-bottom: 15px; color: #007bff; text-decoration: none; font-weight: 600; }
     .form-group { margin-bottom: 12px; }
     label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 13px; }
-    input, textarea { width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
-    .btn-submit { width: 100%; padding: 10px; background: #27ae60; color: white; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; }
+    input, textarea { width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; font-family: inherit; }
+    .btn-submit { width: 100%; padding: 10px; background: #27ae60; color: white; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 15px; }
     
     /* Tabs & List Styling */
     .nav-tabs { display: flex; gap: 10px; margin-bottom: 15px; }
-    .tab-btn { flex: 1; padding: 10px; background: #e0e0e0; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; }
+    .tab-btn { flex: 1; padding: 10px; background: #e0e0e0; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-family: inherit; }
     .tab-btn.active { background: #007bff; color: #fff; }
     
     .alt-item { background: #fafafa; border-left: 4px solid #f39c12; padding: 12px; border-radius: 6px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
     .alt-item.done { border-left-color: #27ae60; background: #f0fff4; }
     .alt-info strong { display: block; font-size: 15px; color: #2c3e50; }
     .alt-info small { color: #666; font-size: 12px; }
-    .btn-done { background: #27ae60; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 12px; }
+    .btn-done { background: #27ae60; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 12px; font-family: inherit; }
   </style>
 </head>
 <body>
@@ -66,7 +66,7 @@
 </div>
 
 <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw7iEEduTtFDrRocSUJMtJ8hPoabMQbnQDhCVj2X1s2EWQ1ROL5E2pooKiPoNnksULbvA/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzxriZZz1-GmeJcbLlPprXyzyKGCdfNvU3u8wmuNNYcIa_brx2vf2kV2vjyCkGzV48uMw/exec";
   let alterasiData = [];
   let activeTab = 'Pending';
 
@@ -91,6 +91,16 @@
     renderList();
   }
 
+  function formatDateIndo(dateString) {
+    if (!dateString) return '-';
+    const d = new Date(dateString);
+    if (isNaN(d.getTime())) return dateString.toString().substring(0, 10);
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const year = d.getFullYear();
+    return `${day}/${month}/${year}`;
+  }
+
   function renderList() {
     const pendingList = alterasiData.filter(item => item.status === 'Pending');
     const doneList = alterasiData.filter(item => item.status === 'Selesai');
@@ -106,18 +116,23 @@
       return;
     }
 
-    container.innerHTML = currentList.map(item => `
-      <div class="alt-item ${item.status === 'Selesai' ? 'done' : ''}">
-        <div class="alt-info">
-          <strong>${item.nama} (${item.noHp})</strong>
-          <small>Detail: ${item.remarks}</small>
+    container.innerHTML = currentList.map(item => {
+      let tglStr = item.tanggal ? formatDateIndo(item.tanggal) : '-';
+
+      return `
+        <div class="alt-item ${item.status === 'Selesai' ? 'done' : ''}">
+          <div class="alt-info">
+            <strong>${item.nama} (${item.noHp})</strong>
+            <small style="color: #007bff; font-weight: 600;">📅 Tgl Input: ${tglStr}</small><br>
+            <small>Detail: ${item.remarks}</small>
+          </div>
+          ${item.status === 'Pending' ? 
+            `<button class="btn-done" onclick="markDone(${item.rowId})">✓ Tandai Selesai</button>` : 
+            `<span style="color:#27ae60; font-weight:bold; font-size:12px;">Selesai</span>`
+          }
         </div>
-        ${item.status === 'Pending' ? 
-          `<button class="btn-done" onclick="markDone(${item.rowId})">✓ Tandai Selesai</button>` : 
-          `<span style="color:#27ae60; font-weight:bold; font-size:12px;">Selesai</span>`
-        }
-      </div>
-    `).join('');
+      `;
+    }).join('');
   }
 
   function markDone(rowId) {
@@ -129,7 +144,6 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ formType: "alterasi_update", rowId: rowId })
     }).then(() => {
-      // Update UI langsung tanpa refresh berat
       const item = alterasiData.find(d => d.rowId === rowId);
       if (item) item.status = 'Selesai';
       renderList();
