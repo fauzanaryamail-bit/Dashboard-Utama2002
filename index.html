@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rekap Briefing 2002 SMT</title>
+  <title>Form Pengajuan Cuti</title>
   
-  <!-- Import Font Gratis Open-Source (Plus Jakarta Sans) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -13,25 +12,25 @@
   <style>
     body { 
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
-      max-width: 700px; 
+      max-width: 600px; 
       margin: 20px auto; 
       padding: 0 15px; 
-      background-color: #ff5a00; 
+      background-color: #f4f6f8; 
       color: #333; 
     }
     .card { background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
-    h2, h3 { margin-top: 0; color: #2c3e50; text-align: center; }
+    h2 { margin-top: 0; color: #2c3e50; text-align: center; }
     .section-title { 
       margin: 20px 0 10px 0; 
       padding-bottom: 5px; 
       border-bottom: 2px solid #e9ecef; 
       color: #007bff; 
-      font-size: 15px; 
+      font-size: 14px; 
       font-weight: 700;
     }
     .form-group { margin-bottom: 15px; }
     label { display: block; font-weight: 600; margin-bottom: 5px; color: #444; font-size: 14px; }
-    input, select, textarea { 
+    input, textarea { 
       width: 100%; 
       padding: 10px; 
       border: 1px solid #ccc; 
@@ -40,233 +39,190 @@
       font-size: 14px; 
       font-family: inherit;
     }
-    select[multiple] { height: 130px; }
     textarea { resize: vertical; }
-    small { color: #666; font-size: 12px; }
-    button { 
+    
+    .signature-pad {
+      border: 2px dashed #bbb;
+      border-radius: 6px;
+      background-color: #fafafa;
+      cursor: crosshair;
+      touch-action: none;
+      width: 100%;
+      height: 130px;
+    }
+    .btn-clear {
+      background-color: #dc3545;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-top: 5px;
+    }
+    
+    button[type="submit"] { 
       width: 100%; 
       padding: 12px; 
-      background-color: #28a745; 
+      background-color: #007bff; 
       color: white; 
       border: none; 
       border-radius: 6px; 
       font-size: 16px; 
       font-weight: 700; 
       cursor: pointer; 
+      margin-top: 15px;
       font-family: inherit;
-      margin-top: 10px;
     }
-    button:disabled { background-color: #94d3a2; }
+    button:disabled { background-color: #80bdff; }
     #status { margin-top: 15px; text-align: center; font-weight: 600; }
-    
-    #customActionPlanGroup { display: none; margin-top: 10px; }
-
-    /* Stats & Rekap Styling */
-    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
-    .stat-box { background: #eef2f5; padding: 15px; border-radius: 8px; text-align: center; }
-    .stat-number { font-size: 24px; font-weight: 700; color: #007bff; margin-top: 5px; }
-    .today-summary { background: #fdf8e6; border-left: 4px solid #f39c12; padding: 12px; margin-top: 10px; border-radius: 4px; }
-    .brief-item { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed #ccc; }
-    .brief-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-    .badge { display: inline-block; padding: 3px 8px; font-size: 11px; border-radius: 4px; font-weight: 700; color: #fff; }
-    .badge-pagi { background-color: #e67e22; }
-    .badge-siang { background-color: #2980b9; }
-    .brief-date { font-size: 11px; color: #777; margin-left: 5px; }
-    .insight-list { font-size: 13px; margin: 8px 0; }
-    .insight-list div { margin-bottom: 3px; }
   </style>
 </head>
 <body>
 
 <div class="card">
-  <h2>Form Rekapan Briefing</h2>
-  <form id="briefingForm">
+  <h2>Form Pengajuan Cuti</h2>
+  <form id="cutiForm">
     
-    <!-- INFO UTAMA -->
+    <div class="section-title">👤 DATA PEMOHON</div>
+    
     <div class="form-group">
-      <label for="tanggal">Tanggal</label>
-      <input type="date" id="tanggal" required>
+      <label for="nama">Nama Pemohon</label>
+      <input type="text" id="nama" placeholder="Nama lengkap karyawan" required>
     </div>
 
     <div class="form-group">
-      <label for="shift">Shift</label>
-      <select id="shift" required>
-        <option value="">-- Pilih Shift --</option>
-        <option value="Pagi">Pagi</option>
-        <option value="Siang">Siang</option>
-      </select>
+      <label for="nik">NIK Karyawan</label>
+      <input type="text" id="nik" placeholder="Masukkan NIK" required>
     </div>
 
     <div class="form-group">
-      <label for="notulen">Notulen (Pembuat Catatan)</label>
-      <input type="text" id="notulen" placeholder="Nama notulen" required>
+      <label for="durasiCuti">Durasi Cuti</label>
+      <input type="text" id="durasiCuti" placeholder="Contoh: 2 Hari (12-13 Des 2026)" required>
     </div>
 
     <div class="form-group">
-      <label for="peserta">Jumlah Peserta Briefing (Orang)</label>
-      <input type="number" id="peserta" min="1" placeholder="Masukkan angka (contoh: 8)" required>
+      <label for="alasan">Alasan Cuti</label>
+      <textarea id="alasan" rows="3" placeholder="Tuliskan alasan pengajuan cuti..." required></textarea>
     </div>
 
-    <!-- DETAIL INSIGHT PER AREA & DIVISI -->
-    <div class="section-title">📌 INSIGHT AREA & DIVISI</div>
+    <div class="section-title">🔄 REKAN LAWAN SHIFT</div>
 
     <div class="form-group">
-      <label for="insightAreaA">Insight Area A</label>
-      <textarea id="insightAreaA" rows="2" placeholder="Catatan/update area A..."></textarea>
-    </div>
-
-    <div class="form-group">
-      <label for="insightAreaB">Insight Area B</label>
-      <textarea id="insightAreaB" rows="2" placeholder="Catatan/update area B..."></textarea>
+      <label for="lawanShift">Nama Lawan Shift</label>
+      <input type="text" id="lawanShift" placeholder="Nama rekan pengganti shift" required>
     </div>
 
     <div class="form-group">
-      <label for="insightAreaC">Insight Area C</label>
-      <textarea id="insightAreaC" rows="2" placeholder="Catatan/update area C..."></textarea>
+      <label for="nikLawanShift">NIK Lawan Shift</label>
+      <input type="text" id="nikLawanShift" placeholder="NIK rekan pengganti" required>
     </div>
 
     <div class="form-group">
-      <label for="insightAreaT">Insight Area T</label>
-      <textarea id="insightAreaT" rows="2" placeholder="Catatan/update area T..."></textarea>
+      <label>Tanda Tangan Lawan Shift (Swipe di bawah):</label>
+      <canvas id="padLawanShift" class="signature-pad"></canvas>
+      <button type="button" class="btn-clear" onclick="clearCanvas('padLawanShift')">Hapus TTD Lawan Shift</button>
     </div>
+
+    <div class="section-title">✍️ PERSETUJUAN STORE HEAD (SH)</div>
 
     <div class="form-group">
-      <label for="insightKasir">Insight Kasir</label>
-      <textarea id="insightKasir" rows="2" placeholder="Catatan/update transaksi & kasir..."></textarea>
+      <label>Tanda Tangan SH (Swipe di bawah):</label>
+      <canvas id="padSH" class="signature-pad"></canvas>
+      <button type="button" class="btn-clear" onclick="clearCanvas('padSH')">Hapus TTD SH</button>
     </div>
 
-    <div class="form-group">
-      <label for="insightGudang">Insight Gudang</label>
-      <textarea id="insightGudang" rows="2" placeholder="Catatan/update stok & warehouse..."></textarea>
-    </div>
-
-    <div class="form-group">
-      <label for="insightWAB">Insight WAB (Web / WhatsApp Store)</label>
-      <textarea id="insightWAB" rows="2" placeholder="Catatan/update pesanan online WAB..."></textarea>
-    </div>
-
-    <div class="form-group">
-      <label for="insightVM">Insight VM (Visual Merchandising)</label>
-      <textarea id="insightVM" rows="2" placeholder="Catatan/update display & VM..."></textarea>
-    </div>
-
-    <div class="form-group">
-      <label for="insightLeader">Insight Leader</label>
-      <textarea id="insightLeader" rows="2" placeholder="Arahan / evaluasi leader..."></textarea>
-    </div>
-
-    <div class="form-group">
-      <label for="insightSH">Insight SH (Store Head)</label>
-      <textarea id="insightSH" rows="2" placeholder="Arahan / keputusan Store Head..."></textarea>
-    </div>
-
-    <!-- ACTION PLAN -->
-    <div class="section-title">🎯 ACTION PLAN</div>
-
-    <div class="form-group">
-      <label for="actionPlan">Action Plan <small>(Bisa pilih lebih dari satu: tahan Ctrl / Cmd)</small></label>
-      <select id="actionPlan" multiple required>
-        <option value="Repeat Order">Repeat Order</option>
-        <option value="Buat Konten">Buat Konten</option>
-        <option value="FU Permintaan Customer">FU Permintaan Customer</option>
-        <option value="Blind Counting">Blind Counting</option>
-        <option value="Lainnya">Lainnya (Tulis Sendiri)</option>
-      </select>
-      
-      <div id="customActionPlanGroup">
-        <input type="text" id="customActionPlan" placeholder="Ketik Action Plan lainnya di sini...">
-      </div>
-    </div>
-
-    <button type="submit" id="btnSubmit">Kirim Rekapan Briefing</button>
+    <button type="submit" id="btnSubmit">Kirim Pengajuan Cuti</button>
   </form>
   <div id="status"></div>
 </div>
 
-<!-- DASHBOARD REKAPITULASI -->
-<div class="card">
-  <h3>📊 Ringkasan Rekapan</h3>
-  
-  <div class="stats-grid">
-    <div class="stat-box">
-      <div>Total Briefing Bulan Ini</div>
-      <div class="stat-number" id="countMonth">0</div>
-    </div>
-    <div class="stat-box">
-      <div>Total Keseluruhan</div>
-      <div class="stat-number" id="countTotal">0</div>
-    </div>
-  </div>
-
-  <h4>📌 Key Points Briefing Hari Ini</h4>
-  <div id="todayBriefings">
-    <small>Belum ada input briefing untuk hari ini.</small>
-  </div>
-</div>
-
 <script>
-  // URL WEB APP GOOGLE APPS SCRIPT
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxxcdOa1TFs73iSs_oPbYayCLtfydz1hSoY__3wGn-QCYC3UEyJ-zSSoJKIwTqfig_amQ/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyprscgoOK9RQ1trXYgNXvhibTB_UALr7Ovdw74AfHUsDLj6n0zRy5AO5Y4F0oyXWRfrA/exec";
 
-  // Set tanggal default ke hari ini
-  document.getElementById('tanggal').valueAsDate = new Date();
+  // Helper Inisialisasi Canvas Tanda Tangan
+  function initSignaturePad(canvasId) {
+    const canvas = document.getElementById(canvasId);
+    const ctx = canvas.getContext('2d');
+    let isDrawing = false;
 
-  // Tampilkan/sembunyikan input manual jika "Lainnya" dipilih
-  const actionPlanSelect = document.getElementById('actionPlan');
-  const customActionPlanGroup = document.getElementById('customActionPlanGroup');
-  const customActionPlanInput = document.getElementById('customActionPlan');
-
-  actionPlanSelect.addEventListener('change', function() {
-    const selectedOptions = Array.from(this.selectedOptions).map(opt => opt.value);
-    if (selectedOptions.includes('Lainnya')) {
-      customActionPlanGroup.style.display = 'block';
-      customActionPlanInput.setAttribute('required', 'true');
-    } else {
-      customActionPlanGroup.style.display = 'none';
-      customActionPlanInput.removeAttribute('required');
-      customActionPlanInput.value = '';
+    function resize() {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#000000';
     }
-  });
+    window.addEventListener('resize', resize);
+    resize();
 
-  // Load Simpanan Lokal Rekap saat Pertama Dibuka
-  document.addEventListener("DOMContentLoaded", renderRekap);
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
 
-  document.getElementById('briefingForm').addEventListener('submit', function(e) {
+    function start(e) {
+      isDrawing = true;
+      const pos = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    }
+
+    function draw(e) {
+      if (!isDrawing) return;
+      const pos = getPos(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    }
+
+    function stop() { isDrawing = false; }
+
+    canvas.addEventListener('mousedown', start);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', stop);
+
+    canvas.addEventListener('touchstart', start);
+    canvas.addEventListener('touchmove', draw);
+    canvas.addEventListener('touchend', stop);
+  }
+
+  function clearCanvas(canvasId) {
+    const canvas = document.getElementById(canvasId);
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  // Jalankan inisialisasi untuk kedua canvas
+  initSignaturePad('padLawanShift');
+  initSignaturePad('padSH');
+
+  // Submit Form
+  document.getElementById('cutiForm').addEventListener('submit', function(e) {
     e.preventDefault();
     
+    const canvasLawan = document.getElementById('padLawanShift');
+    const canvasSH = document.getElementById('padSH');
+
     const btn = document.getElementById('btnSubmit');
     const status = document.getElementById('status');
-    
-    let selectedActionPlans = Array.from(actionPlanSelect.selectedOptions).map(opt => opt.value);
-    let customText = "";
-    if (selectedActionPlans.includes('Lainnya')) {
-      selectedActionPlans = selectedActionPlans.filter(item => item !== 'Lainnya');
-      customText = customActionPlanInput.value.trim();
-      if (customText) selectedActionPlans.push(customText);
-    }
-
-    const payload = {
-      tanggal: document.getElementById('tanggal').value,
-      shift: document.getElementById('shift').value,
-      notulen: document.getElementById('notulen').value,
-      peserta: document.getElementById('peserta').value,
-      insightAreaA: document.getElementById('insightAreaA').value,
-      insightAreaB: document.getElementById('insightAreaB').value,
-      insightAreaC: document.getElementById('insightAreaC').value,
-      insightAreaT: document.getElementById('insightAreaT').value,
-      insightKasir: document.getElementById('insightKasir').value,
-      insightGudang: document.getElementById('insightGudang').value,
-      insightWAB: document.getElementById('insightWAB').value,
-      insightVM: document.getElementById('insightVM').value,
-      insightLeader: document.getElementById('insightLeader').value,
-      insightSH: document.getElementById('insightSH').value,
-      actionPlan: selectedActionPlans.join(", "),
-      customActionPlan: customText
-    };
 
     btn.disabled = true;
     btn.innerText = "Mengirim...";
     status.innerText = "";
+
+    const payload = {
+      formType: "cuti",
+      nama: document.getElementById('nama').value,
+      nik: document.getElementById('nik').value,
+      durasiCuti: document.getElementById('durasiCuti').value,
+      alasan: document.getElementById('alasan').value,
+      lawanShift: document.getElementById('lawanShift').value,
+      nikLawanShift: document.getElementById('nikLawanShift').value,
+      ttdLawanShift: canvasLawan.toDataURL('image/png'),
+      ttdSH: canvasSH.toDataURL('image/png')
+    };
 
     fetch(SCRIPT_URL, {
       method: 'POST',
@@ -276,83 +232,21 @@
     })
     .then(() => {
       status.style.color = "green";
-      status.innerText = "✓ Rekapan berhasil disimpan ke Google Sheets!";
-      
-      saveToLocalHistory(payload);
-      renderRekap();
-
-      document.getElementById('briefingForm').reset();
-      customActionPlanGroup.style.display = 'none';
-      customActionPlanInput.removeAttribute('required');
-      document.getElementById('tanggal').valueAsDate = new Date();
+      status.innerText = "✓ Pengajuan cuti berhasil dikirim!";
+      document.getElementById('cutiForm').reset();
+      clearCanvas('padLawanShift');
+      clearCanvas('padSH');
     })
     .catch(err => {
       status.style.color = "red";
-      status.innerText = "X Gagal mengirim data. Coba lagi.";
+      status.innerText = "X Gagal mengirim pengajuan. Coba lagi.";
       console.error(err);
     })
     .finally(() => {
       btn.disabled = false;
-      btn.innerText = "Kirim Rekapan Briefing";
+      btn.innerText = "Kirim Pengajuan Cuti";
     });
   });
-
-  function saveToLocalHistory(data) {
-    let history = JSON.parse(localStorage.getItem('briefing_history') || '[]');
-    history.push(data);
-    localStorage.setItem('briefing_history', JSON.stringify(history));
-  }
-
-  function formatDateIndo(dateStr) {
-    if (!dateStr) return '';
-    const parts = dateStr.split('-');
-    if (parts.length !== 3) return dateStr;
-    return `${parts[2]}/${parts[1]}/${parts[0]}`;
-  }
-
-  function renderRekap() {
-    let history = JSON.parse(localStorage.getItem('briefing_history') || '[]');
-    
-    document.getElementById('countTotal').innerText = history.length;
-
-    const now = new Date();
-    const currentMonth = now.toISOString().slice(0, 7);
-    const countThisMonth = history.filter(item => item.tanggal && item.tanggal.startsWith(currentMonth)).length;
-    document.getElementById('countMonth').innerText = countThisMonth;
-
-    const todayStr = now.toISOString().slice(0, 10);
-    const todayData = history.filter(item => item.tanggal === todayStr);
-
-    const todayContainer = document.getElementById('todayBriefings');
-    if (todayData.length === 0) {
-      todayContainer.innerHTML = '<small style="color:#888;">Belum ada input briefing untuk hari ini.</small>';
-    } else {
-      todayContainer.innerHTML = todayData.map(item => `
-        <div class="today-summary">
-          <div class="brief-item">
-            <span class="badge ${item.shift === 'Pagi' ? 'badge-pagi' : 'badge-siang'}">Shift ${item.shift}</span>
-            <span class="brief-date">${formatDateIndo(item.tanggal)}</span> — 
-            <strong>${item.notulen}</strong> (${item.peserta} Peserta)
-            
-            <div class="insight-list">
-              ${item.insightAreaA ? `<div>• <strong>Area A:</strong> ${item.insightAreaA}</div>` : ''}
-              ${item.insightAreaB ? `<div>• <strong>Area B:</strong> ${item.insightAreaB}</div>` : ''}
-              ${item.insightAreaC ? `<div>• <strong>Area C:</strong> ${item.insightAreaC}</div>` : ''}
-              ${item.insightAreaT ? `<div>• <strong>Area T:</strong> ${item.insightAreaT}</div>` : ''}
-              ${item.insightKasir ? `<div>• <strong>Kasir:</strong> ${item.insightKasir}</div>` : ''}
-              ${item.insightGudang ? `<div>• <strong>Gudang:</strong> ${item.insightGudang}</div>` : ''}
-              ${item.insightWAB ? `<div>• <strong>WAB:</strong> ${item.insightWAB}</div>` : ''}
-              ${item.insightVM ? `<div>• <strong>VM:</strong> ${item.insightVM}</div>` : ''}
-              ${item.insightLeader ? `<div>• <strong>Leader:</strong> ${item.insightLeader}</div>` : ''}
-              ${item.insightSH ? `<div>• <strong>Store Head:</strong> ${item.insightSH}</div>` : ''}
-            </div>
-
-            <small><strong>Action Plan:</strong> ${item.actionPlan}</small>
-          </div>
-        </div>
-      `).join('');
-    }
-  }
 </script>
 
 </body>
