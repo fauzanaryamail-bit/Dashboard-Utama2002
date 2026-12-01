@@ -72,11 +72,26 @@
       font-size: 13px;
       color: #666;
     }
-    .briefing-title { font-weight: 700; color: #2c3e50; font-size: 15px; }
     .badge-shift { background: #ff5a00; color: white; padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 12px; }
-    .briefing-body { font-size: 13px; line-height: 1.5; color: #444; }
-    .briefing-action { background: #fff5f0; padding: 8px 12px; border-radius: 6px; margin-top: 8px; font-weight: 600; color: #d35400; }
-    .briefing-materi { background: #eef9ff; padding: 8px 12px; border-radius: 6px; margin-top: 8px; font-weight: 500; color: #2980b9; }
+    .briefing-action { background: #fff5f0; padding: 8px 12px; border-radius: 6px; margin-top: 8px; font-weight: 600; color: #d35400; font-size: 13px; }
+    .briefing-materi { background: #eef9ff; padding: 8px 12px; border-radius: 6px; margin-top: 8px; font-weight: 500; color: #2980b9; font-size: 13px; }
+    
+    /* Insight Breakdown */
+    .insight-box {
+      margin-top: 10px;
+      background: #fafafa;
+      border: 1px dashed #cbd5e1;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #475569;
+    }
+    .insight-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 10px;
+      margin-top: 5px;
+    }
   </style>
 </head>
 <body>
@@ -166,7 +181,6 @@
   <div id="status"></div>
 </div>
 
-<!-- SECTION REKAPAN BRIEFING DI BAWAH FORM -->
 <div class="card">
   <h3>📋 Riwayat Briefing Harian</h3>
   <div id="briefingList">
@@ -236,6 +250,23 @@
         '</div>' +
         '<div class="briefing-action">🎯 Action Plan: ' + (item.actionPlan || '-') + '</div>' +
         (item.materiJenis && item.materiJenis !== '-' ? '<div class="briefing-materi">📚 Refreshment (' + item.materiJenis + '): ' + item.materiDetail + '</div>' : '') +
+        
+        // REKAP INSIGHT AREA & DIVISI
+        '<div class="insight-box">' +
+          '<strong>💡 Rekap Insight:</strong>' +
+          '<div class="insight-grid">' +
+            '<div>• Area A: ' + (item.areaA || '-') + '</div>' +
+            '<div>• Area B: ' + (item.areaB || '-') + '</div>' +
+            '<div>• Area C: ' + (item.areaC || '-') + '</div>' +
+            '<div>• Area T: ' + (item.areaT || '-') + '</div>' +
+            '<div>• Kasir: ' + (item.kasir || '-') + '</div>' +
+            '<div>• Gudang: ' + (item.gudang || '-') + '</div>' +
+            '<div>• WAB: ' + (item.wab || '-') + '</div>' +
+            '<div>• VM: ' + (item.vm || '-') + '</div>' +
+            '<div>• Leader: ' + (item.leader || '-') + '</div>' +
+            '<div>• SH: ' + (item.sh || '-') + '</div>' +
+          '</div>' +
+        '</div>' +
       '</div>';
     }).join('');
   }
@@ -315,7 +346,7 @@
         textWA += `\n📚 *REFRESHMENT MATERI (${materiJenis}):*\n${materiDetail}\n`;
       }
 
-      textWA += `\n_Tetap Semangat dan Kita Lewati Hari Ini! 🧗‍♂️_`;
+      textWA += `\n_Semoga Achieve Bulan Ini! 🧗‍♂️_`;
 
       const encodedText = encodeURIComponent(textWA);
       window.open(`https://api.whatsapp.com/send?text=${encodedText}`, '_blank');
