@@ -19,7 +19,7 @@
       color: #333; 
     }
     .card { background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
-    h2 { margin-top: 0; color: #2c3e50; text-align: center; }
+    h2, h3 { margin-top: 0; color: #2c3e50; text-align: center; }
     .form-group { margin-bottom: 15px; }
     label { display: block; font-weight: 600; margin-bottom: 5px; color: #444; font-size: 14px; }
     input, select, textarea { 
@@ -52,6 +52,31 @@
     .section-title { font-weight: 700; color: #ff5a00; border-bottom: 2px solid #ff5a00; padding-bottom: 5px; margin: 20px 0 15px; font-size: 15px; }
     
     #customActionContainer { display: none; margin-top: 10px; }
+
+    /* Rekap Card Styling */
+    .briefing-item {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-left: 5px solid #ff5a00;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+    .briefing-header {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: #666;
+    }
+    .briefing-title { font-weight: 700; color: #2c3e50; font-size: 15px; }
+    .badge-shift { background: #ff5a00; color: white; padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 12px; }
+    .briefing-body { font-size: 13px; line-height: 1.5; color: #444; }
+    .briefing-action { background: #fff5f0; padding: 8px 12px; border-radius: 6px; margin-top: 8px; font-weight: 600; color: #d35400; }
+    .briefing-materi { background: #eef9ff; padding: 8px 12px; border-radius: 6px; margin-top: 8px; font-weight: 500; color: #2980b9; }
   </style>
 </head>
 <body>
@@ -67,7 +92,6 @@
       <input type="date" id="tanggal" required>
     </div>
 
-    <!-- 1. SHIFT (HANYA PAGI & SIANG) -->
     <div class="form-group">
       <label for="shift">Shift</label>
       <select id="shift" required>
@@ -101,7 +125,6 @@
     <div class="form-group"><label for="insightSH">Store Head</label><input type="text" id="insightSH" placeholder="Insight Store Head"></div>
     <div class="form-group"><label for="insightBM">BM / Manajemen</label><input type="text" id="insightBM" placeholder="Insight BM"></div>
 
-    <!-- 2. ACTION PLAN OPSI BARU -->
     <div class="section-title">🎯 ACTION PLAN</div>
 
     <div class="form-group">
@@ -121,7 +144,6 @@
       <textarea id="customActionPlan" placeholder="Tuliskan detail action plan di sini..."></textarea>
     </div>
 
-    <!-- 3. SECTION BARU: REFRESHMENT MATERI -->
     <div class="section-title">📚 REFRESHMENT MATERI (OPSIONAL)</div>
 
     <div class="form-group">
@@ -144,12 +166,21 @@
   <div id="status"></div>
 </div>
 
+<!-- SECTION REKAPAN BRIEFING DI BAWAH FORM -->
+<div class="card">
+  <h3>📋 Riwayat Briefing Harian</h3>
+  <div id="briefingList">
+    <small style="text-align:center; display:block; color:#777;">Memuat riwayat briefing...</small>
+  </div>
+</div>
+
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw_ngQIj0vkMI3gS4hyP2by3UW9qicPIE3p8qBCTKWRcWyyNi5bO4rB6K9ZreHBevHgXA/exec";
 
   document.addEventListener("DOMContentLoaded", function() {
     const today = new Date().toISOString().split('T')[0];
     document.getElementById('tanggal').value = today;
+    loadBriefingData();
   });
 
   function toggleCustomAction() {
@@ -165,6 +196,48 @@
       customInput.required = false;
       customInput.value = "";
     }
+  }
+
+  function formatDateIndo(dateString) {
+    if (!dateString) return '-';
+    const d = new Date(dateString);
+    if (isNaN(d.getTime())) return dateString.toString().substring(0, 10);
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const year = d.getFullYear();
+    return day + '/' + month + '/' + year;
+  }
+
+  function loadBriefingData() {
+    fetch(SCRIPT_URL + '?action=getBriefing')
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        renderBriefingList(data);
+      })
+      .catch(function(err) {
+        document.getElementById('briefingList').innerHTML = '<small style="color:red; text-align:center; display:block;">Gagal memuat riwayat briefing.</small>';
+      });
+  }
+
+  function renderBriefingList(data) {
+    const container = document.getElementById('briefingList');
+    if (!data || data.length === 0) {
+      container.innerHTML = '<small style="color:#888; text-align:center; display:block;">Belum ada riwayat briefing tersimpan.</small>';
+      return;
+    }
+
+    const dataReverse = data.slice().reverse();
+
+    container.innerHTML = dataReverse.map(function(item) {
+      return '<div class="briefing-item">' +
+        '<div class="briefing-header">' +
+          '<div>📅 <strong>' + formatDateIndo(item.tanggal) + '</strong> | 👤 Notulis: ' + item.notulen + ' (' + item.peserta + ' orang)</div>' +
+          '<span class="badge-shift">' + item.shift + '</span>' +
+        '</div>' +
+        '<div class="briefing-action">🎯 Action Plan: ' + (item.actionPlan || '-') + '</div>' +
+        (item.materiJenis && item.materiJenis !== '-' ? '<div class="briefing-materi">📚 Refreshment (' + item.materiJenis + '): ' + item.materiDetail + '</div>' : '') +
+      '</div>';
+    }).join('');
   }
 
   document.getElementById('briefingForm').addEventListener('submit', function(e) {
@@ -242,7 +315,7 @@
         textWA += `\n📚 *REFRESHMENT MATERI (${materiJenis}):*\n${materiDetail}\n`;
       }
 
-      textWA += `\n_Semangat bertugas team! 🧗‍♂️_`;
+      textWA += `\n_Tetap Semangat dan Kita Lewati Hari Ini! 🧗‍♂️_`;
 
       const encodedText = encodeURIComponent(textWA);
       window.open(`https://api.whatsapp.com/send?text=${encodedText}`, '_blank');
@@ -251,6 +324,7 @@
       const today = new Date().toISOString().split('T')[0];
       document.getElementById('tanggal').value = today;
       toggleCustomAction();
+      loadBriefingData();
     })
     .catch(function(err) {
       status.style.color = "red";
