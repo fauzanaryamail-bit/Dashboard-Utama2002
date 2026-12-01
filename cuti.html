@@ -1,1 +1,260 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Form Pengajuan Cuti</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
+  <style>
+    body { 
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+      max-width: 600px; 
+      margin: 20px auto; 
+      padding: 0 15px; 
+      background-color: #f4f6f8; 
+      color: #333; 
+    }
+    .card { background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    h2 { margin-top: 0; color: #2c3e50; text-align: center; }
+    .section-title { 
+      margin: 20px 0 10px 0; 
+      padding-bottom: 5px; 
+      border-bottom: 2px solid #e9ecef; 
+      color: #007bff; 
+      font-size: 14px; 
+      font-weight: 700;
+    }
+    .form-group { margin-bottom: 15px; }
+    label { display: block; font-weight: 600; margin-bottom: 5px; color: #444; font-size: 14px; }
+    input, textarea { 
+      width: 100%; 
+      padding: 10px; 
+      border: 1px solid #ccc; 
+      border-radius: 6px; 
+      box-sizing: border-box; 
+      font-size: 14px; 
+      font-family: inherit;
+    }
+    textarea { resize: vertical; }
+    .btn-back {
+      display: inline-block;
+      margin-bottom: 15px;
+      color: #007bff;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    
+    .signature-pad {
+      border: 2px dashed #bbb;
+      border-radius: 6px;
+      background-color: #fafafa;
+      cursor: crosshair;
+      touch-action: none;
+      width: 100%;
+      height: 130px;
+    }
+    .btn-clear {
+      background-color: #dc3545;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-top: 5px;
+    }
+    
+    button[type="submit"] { 
+      width: 100%; 
+      padding: 12px; 
+      background-color: #007bff; 
+      color: white; 
+      border: none; 
+      border-radius: 6px; 
+      font-size: 16px; 
+      font-weight: 700; 
+      cursor: pointer; 
+      margin-top: 15px;
+      font-family: inherit;
+    }
+    button:disabled { background-color: #80bdff; }
+    #status { margin-top: 15px; text-align: center; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<a href="index.html" class="btn-back">← Kembali ke Hub Utama</a>
+
+<div class="card">
+  <h2>Form Pengajuan Cuti</h2>
+  <form id="cutiForm">
+    
+    <div class="section-title">👤 DATA PEMOHON</div>
+    
+    <div class="form-group">
+      <label for="nama">Nama Pemohon</label>
+      <input type="text" id="nama" placeholder="Nama lengkap karyawan" required>
+    </div>
+
+    <div class="form-group">
+      <label for="nik">NIK Karyawan</label>
+      <input type="text" id="nik" placeholder="Masukkan NIK" required>
+    </div>
+
+    <div class="form-group">
+      <label for="durasiCuti">Durasi Cuti</label>
+      <input type="text" id="durasiCuti" placeholder="Contoh: 2 Hari (12-13 Des 2026)" required>
+    </div>
+
+    <div class="form-group">
+      <label for="alasan">Alasan Cuti</label>
+      <textarea id="alasan" rows="3" placeholder="Tuliskan alasan pengajuan cuti..." required></textarea>
+    </div>
+
+    <div class="section-title">🔄 REKAN LAWAN SHIFT</div>
+
+    <div class="form-group">
+      <label for="lawanShift">Nama Lawan Shift</label>
+      <input type="text" id="lawanShift" placeholder="Nama rekan pengganti shift" required>
+    </div>
+
+    <div class="form-group">
+      <label for="nikLawanShift">NIK Lawan Shift</label>
+      <input type="text" id="nikLawanShift" placeholder="NIK rekan pengganti" required>
+    </div>
+
+    <div class="form-group">
+      <label>Tanda Tangan Lawan Shift (Swipe di bawah):</label>
+      <canvas id="padLawanShift" class="signature-pad"></canvas>
+      <button type="button" class="btn-clear" onclick="clearCanvas('padLawanShift')">Hapus TTD Lawan Shift</button>
+    </div>
+
+    <div class="section-title">✍️ PERSETUJUAN STORE HEAD (SH)</div>
+
+    <div class="form-group">
+      <label>Tanda Tangan SH (Swipe di bawah):</label>
+      <canvas id="padSH" class="signature-pad"></canvas>
+      <button type="button" class="btn-clear" onclick="clearCanvas('padSH')">Hapus TTD SH</button>
+    </div>
+
+    <button type="submit" id="btnSubmit">Kirim Pengajuan Cuti</button>
+  </form>
+  <div id="status"></div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyprscgoOK9RQ1trXYgNXvhibTB_UALr7Ovdw74AfHUsDLj6n0zRy5AO5Y4F0oyXWRfrA/exec";
+
+  function initSignaturePad(canvasId) {
+    const canvas = document.getElementById(canvasId);
+    const ctx = canvas.getContext('2d');
+    let isDrawing = false;
+
+    function resize() {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#000000';
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function start(e) {
+      isDrawing = true;
+      const pos = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    }
+
+    function draw(e) {
+      if (!isDrawing) return;
+      const pos = getPos(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    }
+
+    function stop() { isDrawing = false; }
+
+    canvas.addEventListener('mousedown', start);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', stop);
+
+    canvas.addEventListener('touchstart', start);
+    canvas.addEventListener('touchmove', draw);
+    canvas.addEventListener('touchend', stop);
+  }
+
+  function clearCanvas(canvasId) {
+    const canvas = document.getElementById(canvasId);
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  initSignaturePad('padLawanShift');
+  initSignaturePad('padSH');
+
+  document.getElementById('cutiForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const canvasLawan = document.getElementById('padLawanShift');
+    const canvasSH = document.getElementById('padSH');
+
+    const btn = document.getElementById('btnSubmit');
+    const status = document.getElementById('status');
+
+    btn.disabled = true;
+    btn.innerText = "Mengirim...";
+    status.innerText = "";
+
+    const payload = {
+      formType: "cuti",
+      nama: document.getElementById('nama').value,
+      nik: document.getElementById('nik').value,
+      durasiCuti: document.getElementById('durasiCuti').value,
+      alasan: document.getElementById('alasan').value,
+      lawanShift: document.getElementById('lawanShift').value,
+      nikLawanShift: document.getElementById('nikLawanShift').value,
+      ttdLawanShift: canvasLawan.toDataURL('image/png'),
+      ttdSH: canvasSH.toDataURL('image/png')
+    };
+
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+    .then(() => {
+      status.style.color = "green";
+      status.innerText = "✓ Pengajuan cuti berhasil dikirim!";
+      document.getElementById('cutiForm').reset();
+      clearCanvas('padLawanShift');
+      clearCanvas('padSH');
+    })
+    .catch(err => {
+      status.style.color = "red";
+      status.innerText = "X Gagal mengirim pengajuan. Coba lagi.";
+      console.error(err);
+    })
+    .finally(() => {
+      btn.disabled = false;
+      btn.innerText = "Kirim Pengajuan Cuti";
+    });
+  });
+</script>
+
+</body>
+</html>
