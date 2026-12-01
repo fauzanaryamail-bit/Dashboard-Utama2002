@@ -12,22 +12,14 @@
   <style>
     body { 
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
-      max-width: 700px; 
+      max-width: 650px; 
       margin: 20px auto; 
       padding: 0 15px; 
       background-color: #f4f6f8; 
       color: #333; 
     }
     .card { background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
-    h2, h3 { margin-top: 0; color: #2c3e50; text-align: center; }
-    .section-title { 
-      margin: 20px 0 10px 0; 
-      padding-bottom: 5px; 
-      border-bottom: 2px solid #e9ecef; 
-      color: #007bff; 
-      font-size: 15px; 
-      font-weight: 700;
-    }
+    h2 { margin-top: 0; color: #2c3e50; text-align: center; }
     .form-group { margin-bottom: 15px; }
     label { display: block; font-weight: 600; margin-bottom: 5px; color: #444; font-size: 14px; }
     input, select, textarea { 
@@ -39,13 +31,13 @@
       font-size: 14px; 
       font-family: inherit;
     }
-    select[multiple] { height: 130px; }
-    textarea { resize: vertical; }
-    small { color: #666; font-size: 12px; }
-    button { 
+    textarea { height: 80px; resize: vertical; }
+    .btn-back { display: inline-block; margin-bottom: 15px; color: #007bff; text-decoration: none; font-weight: 600; font-size: 14px; }
+    .btn-back:hover { text-decoration: underline; }
+    button[type="submit"] { 
       width: 100%; 
       padding: 12px; 
-      background-color: #28a745; 
+      background-color: #ff5a00; 
       color: white; 
       border: none; 
       border-radius: 6px; 
@@ -55,30 +47,12 @@
       font-family: inherit;
       margin-top: 10px;
     }
-    button:disabled { background-color: #94d3a2; }
-    .btn-back {
-      display: inline-block;
-      margin-bottom: 15px;
-      color: #007bff;
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 600;
-    }
+    button:disabled { background-color: #ffaa80; }
     #status { margin-top: 15px; text-align: center; font-weight: 600; }
-    #customActionPlanGroup { display: none; margin-top: 10px; }
-
-    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
-    .stat-box { background: #eef2f5; padding: 15px; border-radius: 8px; text-align: center; }
-    .stat-number { font-size: 24px; font-weight: 700; color: #007bff; margin-top: 5px; }
-    .today-summary { background: #fdf8e6; border-left: 4px solid #f39c12; padding: 12px; margin-top: 10px; border-radius: 4px; }
-    .brief-item { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed #ccc; }
-    .brief-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-    .badge { display: inline-block; padding: 3px 8px; font-size: 11px; border-radius: 4px; font-weight: 700; color: #fff; }
-    .badge-pagi { background-color: #e67e22; }
-    .badge-siang { background-color: #2980b9; }
-    .brief-date { font-size: 11px; color: #777; margin-left: 5px; }
-    .insight-list { font-size: 13px; margin: 8px 0; }
-    .insight-list div { margin-bottom: 3px; }
+    .section-title { font-weight: 700; color: #ff5a00; border-bottom: 2px solid #ff5a00; padding-bottom: 5px; margin: 20px 0 15px; font-size: 15px; }
+    
+    /* Dynamic Container */
+    #customActionContainer { display: none; margin-top: 10px; }
   </style>
 </head>
 <body>
@@ -86,11 +60,11 @@
 <a href="index.html" class="btn-back">← Kembali ke Hub Utama</a>
 
 <div class="card">
-  <h2>Form Rekapan Briefing</h2>
+  <h2>📝 Rekapan Briefing Harian</h2>
   <form id="briefingForm">
     
     <div class="form-group">
-      <label for="tanggal">Tanggal</label>
+      <label for="tanggal">Tanggal Briefing</label>
       <input type="date" id="tanggal" required>
     </div>
 
@@ -100,198 +74,169 @@
         <option value="">-- Pilih Shift --</option>
         <option value="Pagi">Pagi</option>
         <option value="Siang">Siang</option>
+        <option value="Full Day">Full Day</option>
       </select>
     </div>
 
     <div class="form-group">
-      <label for="notulen">Notulen (Pembuat Catatan)</label>
-      <input type="text" id="notulen" placeholder="Nama notulen" required>
+      <label for="notulen">Nama Notulis</label>
+      <input type="text" id="notulen" placeholder="Nama pembuat notulen..." required>
     </div>
 
     <div class="form-group">
-      <label for="peserta">Jumlah Peserta Briefing (Orang)</label>
-      <input type="number" id="peserta" min="1" placeholder="Masukkan angka (contoh: 8)" required>
+      <label for="peserta">Jumlah Peserta Briefing</label>
+      <input type="number" id="peserta" placeholder="Jumlah orang..." required>
     </div>
 
-    <div class="section-title">📌 INSIGHT AREA & DIVISI</div>
+    <div class="section-title">💡 INSIGHT AREA & DIVISI</div>
 
-    <div class="form-group">
-      <label for="insightAreaA">Insight Area A</label>
-      <textarea id="insightAreaA" rows="2" placeholder="Catatan/update area A..."></textarea>
-    </div>
-
-    <div class="form-group">
-      <label for="insightAreaB">Insight Area B</label>
-      <textarea id="insightAreaB" rows="2" placeholder="Catatan/update area B..."></textarea>
-    </div>
-
-    <div class="form-group">
-      <label for="insightAreaC">Insight Area C</label>
-      <textarea id="insightAreaC" rows="2" placeholder="Catatan/update area C..."></textarea>
-    </div>
-
-    <div class="form-group">
-      <label for="insightAreaT">Insight Area T</label>
-      <textarea id="insightAreaT" rows="2" placeholder="Catatan/update area T..."></textarea>
-    </div>
-
-    <div class="form-group">
-      <label for="insightKasir">Insight Kasir</label>
-      <textarea id="insightKasir" rows="2" placeholder="Catatan/update transaksi & kasir..."></textarea>
-    </div>
-
-    <div class="form-group">
-      <label for="insightGudang">Insight Gudang</label>
-      <textarea id="insightGudang" rows="2" placeholder="Catatan/update stok & warehouse..."></textarea>
-    </div>
-
-    <div class="form-group">
-      <label for="insightWAB">Insight WAB (Web / WhatsApp Store)</label>
-      <textarea id="insightWAB" rows="2" placeholder="Catatan/update pesanan online WAB..."></textarea>
-    </div>
-
-    <div class="form-group">
-      <label for="insightVM">Insight VM (Visual Merchandising)</label>
-      <textarea id="insightVM" rows="2" placeholder="Catatan/update display & VM..."></textarea>
-    </div>
-
-    <div class="form-group">
-      <label for="insightLeader">Insight Leader</label>
-      <textarea id="insightLeader" rows="2" placeholder="Arahan / evaluasi leader..."></textarea>
-    </div>
-
-    <div class="form-group">
-      <label for="insightSH">Insight SH (Store Head)</label>
-      <textarea id="insightSH" rows="2" placeholder="Arahan / keputusan Store Head..."></textarea>
-    </div>
-
-    <div class="form-group">
-      <label for="insightBM">Insight BM / Manajemen</label>
-      <textarea id="insightBM" rows="2" placeholder="Arahan / info BM & manajemen kantor pusat..."></textarea>
-    </div>
+    <div class="form-group"><label for="insightAreaA">Area A</label><input type="text" id="insightAreaA" placeholder="Insight / Kendala Area A"></div>
+    <div class="form-group"><label for="insightAreaB">Area B</label><input type="text" id="insightAreaB" placeholder="Insight / Kendala Area B"></div>
+    <div class="form-group"><label for="insightAreaC">Area C</label><input type="text" id="insightAreaC" placeholder="Insight / Kendala Area C"></div>
+    <div class="form-group"><label for="insightAreaT">Area T</label><input type="text" id="insightAreaT" placeholder="Insight / Kendala Area T"></div>
+    <div class="form-group"><label for="insightKasir">Kasir</label><input type="text" id="insightKasir" placeholder="Insight Kasir"></div>
+    <div class="form-group"><label for="insightGudang">Gudang</label><input type="text" id="insightGudang" placeholder="Insight Gudang"></div>
+    <div class="form-group"><label for="insightWAB">WAB</label><input type="text" id="insightWAB" placeholder="Insight WAB"></div>
+    <div class="form-group"><label for="insightVM">VM</label><input type="text" id="insightVM" placeholder="Insight VM"></div>
+    <div class="form-group"><label for="insightLeader">Leader</label><input type="text" id="insightLeader" placeholder="Insight Leader"></div>
+    <div class="form-group"><label for="insightSH">Store Head</label><input type="text" id="insightSH" placeholder="Insight Store Head"></div>
+    <div class="form-group"><label for="insightBM">BM / Manajemen</label><input type="text" id="insightBM" placeholder="Insight BM"></div>
 
     <div class="section-title">🎯 ACTION PLAN</div>
 
     <div class="form-group">
-      <label for="actionPlan">Action Plan <small>(Bisa pilih lebih dari satu: tahan Ctrl / Cmd)</small></label>
-      <select id="actionPlan" multiple required>
-        <option value="Repeat Order">Repeat Order</option>
-        <option value="Buat Konten">Buat Konten</option>
-        <option value="FU Permintaan Customer">FU Permintaan Customer</option>
-        <option value="Blind Counting">Blind Counting</option>
+      <label for="actionPlan">Action Plan Utama</label>
+      <select id="actionPlan" onchange="toggleCustomAction()" required>
+        <option value="">-- Pilih Action Plan Utama --</option>
+        <option value="Focus Drive Sales & Up Selling Promo">Focus Drive Sales & Up Selling Promo</option>
+        <option value="Peningkatan Pelayanan & LAST Method">Peningkatan Pelayanan & LAST Method</option>
+        <option value="Stock Opname & Rapikan Area Display/Gudang">Stock Opname & Rapikan Area Display/Gudang</option>
         <option value="Lainnya">Lainnya (Tulis Sendiri)</option>
       </select>
-      
-      <div id="customActionPlanGroup">
-        <input type="text" id="customActionPlan" placeholder="Ketik Action Plan lainnya di sini...">
-      </div>
     </div>
 
-    <button type="submit" id="btnSubmit">Kirim Rekapan Briefing</button>
+    <!-- KOTAK KETIK SENDIRI (Otomatis Muncul jika pilih Lainnya) -->
+    <div class="form-group" id="customActionContainer">
+      <label for="customActionPlan">Detail Action Plan (Tulis Sendiri)</label>
+      <textarea id="customActionPlan" placeholder="Tuliskan detail action plan di sini..."></textarea>
+    </div>
+
+    <button type="submit" id="btnSubmit">Kirim Briefing & Share WA</button>
   </form>
   <div id="status"></div>
-</div>
-
-<div class="card">
-  <h3>📊 Ringkasan Rekapan</h3>
-  
-  <div class="stats-grid">
-    <div class="stat-box">
-      <div>Total Briefing Bulan Ini</div>
-      <div class="stat-number" id="countMonth">0</div>
-    </div>
-    <div class="stat-box">
-      <div>Total Keseluruhan</div>
-      <div class="stat-number" id="countTotal">0</div>
-    </div>
-  </div>
-
-  <h4>📌 Key Points Briefing Hari Ini</h4>
-  <div id="todayBriefings">
-    <small>Belum ada input briefing untuk hari ini.</small>
-  </div>
 </div>
 
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw_ngQIj0vkMI3gS4hyP2by3UW9qicPIE3p8qBCTKWRcWyyNi5bO4rB6K9ZreHBevHgXA/exec";
 
-  document.getElementById('tanggal').valueAsDate = new Date();
-
-  const actionPlanSelect = document.getElementById('actionPlan');
-  const customActionPlanGroup = document.getElementById('customActionPlanGroup');
-  const customActionPlanInput = document.getElementById('customActionPlan');
-
-  actionPlanSelect.addEventListener('change', function() {
-    const selectedOptions = Array.from(this.selectedOptions).map(opt => opt.value);
-    if (selectedOptions.includes('Lainnya')) {
-      customActionPlanGroup.style.display = 'block';
-      customActionPlanInput.setAttribute('required', 'true');
-    } else {
-      customActionPlanGroup.style.display = 'none';
-      customActionPlanInput.removeAttribute('required');
-      customActionPlanInput.value = '';
-    }
+  document.addEventListener("DOMContentLoaded", function() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('tanggal').value = today;
   });
 
-  document.addEventListener("DOMContentLoaded", renderRekap);
+  // Fungsi Tampil/Sembunyi Kotak Tulis Sendiri
+  function toggleCustomAction() {
+    const selectVal = document.getElementById('actionPlan').value;
+    const container = document.getElementById('customActionContainer');
+    const customInput = document.getElementById('customActionPlan');
+
+    if (selectVal === "Lainnya") {
+      container.style.display = "block";
+      customInput.required = true;
+    } else {
+      container.style.display = "none";
+      customInput.required = false;
+      customInput.value = "";
+    }
+  }
 
   document.getElementById('briefingForm').addEventListener('submit', function(e) {
     e.preventDefault();
-    
     const btn = document.getElementById('btnSubmit');
     const status = document.getElementById('status');
-    
-    let selectedActionPlans = Array.from(actionPlanSelect.selectedOptions).map(opt => opt.value);
-    let customText = "";
-    if (selectedActionPlans.includes('Lainnya')) {
-      selectedActionPlans = selectedActionPlans.filter(item => item !== 'Lainnya');
-      customText = customActionPlanInput.value.trim();
-      if (customText) selectedActionPlans.push(customText);
-    }
-
-    const payload = {
-      formType: "briefing",
-      tanggal: document.getElementById('tanggal').value,
-      shift: document.getElementById('shift').value,
-      notulen: document.getElementById('notulen').value,
-      peserta: document.getElementById('peserta').value,
-      insightAreaA: document.getElementById('insightAreaA').value,
-      insightAreaB: document.getElementById('insightAreaB').value,
-      insightAreaC: document.getElementById('insightAreaC').value,
-      insightAreaT: document.getElementById('insightAreaT').value,
-      insightKasir: document.getElementById('insightKasir').value,
-      insightGudang: document.getElementById('insightGudang').value,
-      insightWAB: document.getElementById('insightWAB').value,
-      insightVM: document.getElementById('insightVM').value,
-      insightLeader: document.getElementById('insightLeader').value,
-      insightSH: document.getElementById('insightSH').value,
-      insightBM: document.getElementById('insightBM').value,
-      actionPlan: selectedActionPlans.join(", "),
-      customActionPlan: customText
-    };
 
     btn.disabled = true;
     btn.innerText = "Mengirim...";
     status.innerText = "";
 
+    const tgl = document.getElementById('tanggal').value;
+    const shift = document.getElementById('shift').value;
+    const notulen = document.getElementById('notulen').value;
+    const peserta = document.getElementById('peserta').value;
+    
+    const areaA = document.getElementById('insightAreaA').value || "-";
+    const areaB = document.getElementById('insightAreaB').value || "-";
+    const areaC = document.getElementById('insightAreaC').value || "-";
+    const areaT = document.getElementById('insightAreaT').value || "-";
+    const kasir = document.getElementById('insightKasir').value || "-";
+    const gudang = document.getElementById('insightGudang').value || "-";
+    const wab = document.getElementById('insightWAB').value || "-";
+    const vm = document.getElementById('insightVM').value || "-";
+    const leader = document.getElementById('insightLeader').value || "-";
+    const sh = document.getElementById('insightSH').value || "-";
+    const bm = document.getElementById('insightBM').value || "-";
+    
+    const actionPlanVal = document.getElementById('actionPlan').value;
+    const customActionVal = document.getElementById('customActionPlan').value;
+    
+    // Gabungkan isi action plan
+    const finalActionPlan = (actionPlanVal === "Lainnya") ? customActionVal : actionPlanVal;
+
+    const payload = {
+      formType: "briefing",
+      tanggal: tgl, shift: shift, notulen: notulen, peserta: peserta,
+      insightAreaA: areaA, insightAreaB: areaB, insightAreaC: areaC, insightAreaT: areaT,
+      insightKasir: kasir, insightGudang: gudang, insightWAB: wab, insightVM: vm,
+      insightLeader: leader, insightSH: sh, insightBM: bm, 
+      actionPlan: finalActionPlan,
+      customActionPlan: customActionVal
+    };
+
     fetch(SCRIPT_URL, {
       method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
     })
-    .then(() => {
+    .then(function() {
       status.style.color = "green";
-      status.innerText = "✓ Rekapan berhasil disimpan ke Google Sheets!";
-      
-      saveToLocalHistory(payload);
-      renderRekap();
+      status.innerText = "✓ Briefing Disimpan! Membuka WhatsApp...";
 
+      let textWA = `📝 *NOTULEN BRIEFING HARIAN - EIGER SUMATERA BANDUNG*\n` +
+        `📅 *Tanggal:* ${tgl} | *Shift:* ${shift}\n` +
+        `👤 *Notulis:* ${notulen} (${peserta} Peserta)\n\n` +
+        `📌 *INSIGHT AREA & DIVISI:*\n` +
+        `• *Area A:* ${areaA}\n` +
+        `• *Area B:* ${areaB}\n` +
+        `• *Area C:* ${areaC}\n` +
+        `• *Area T:* ${areaT}\n` +
+        `• *Kasir:* ${kasir}\n` +
+        `• *Gudang:* ${gudang}\n` +
+        `• *WAB:* ${wab}\n` +
+        `• *VM:* ${vm}\n` +
+        `• *Leader:* ${leader}\n` +
+        `• *Store Head:* ${sh}\n` +
+        `• *BM/Manajemen:* ${bm}\n\n` +
+        `🎯 *ACTION PLAN:*\n${finalActionPlan}\n\n` +
+        `_Semangat bertugas team! 🧗‍♂️_`;
+
+      const encodedText = encodeURIComponent(textWA);
+      window.open(`https://api.whatsapp.com/send?text=${encodedText}`, '_blank');
+      
       document.getElementById('briefingForm').reset();
-      customActionPlanGroup.style.display = 'none';
-      customActionPlanInput.removeAttribute('required');
-      document.getElementById('tanggal').valueAsDate = new Date();
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('tanggal').value = today;
+      toggleCustomAction();
     })
-    .catch(err => {
+    .catch(function(err) {
       status.style.color = "red";
-      status.innerText = "X Gagal mengirim data. Coba lagi.";
+      status.innerText = "X Gagal menyimpan data. Coba lagi.";
+    })
+    .finally(function() {
+      btn.disabled = false;
+      btn.innerText = "Kirim Briefing & Share WA";
+    });
+  });
+</script>
+
+</body>
+</html>
