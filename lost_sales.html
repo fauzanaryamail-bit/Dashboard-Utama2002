@@ -31,15 +31,23 @@
       font-size: 14px; 
       font-family: inherit;
     }
-    .btn-back { 
-      display: inline-block; 
-      margin-bottom: 15px; 
-      color: #007bff; 
-      text-decoration: none; 
-      font-weight: 600; 
-      font-size: 14px; 
+    .btn-back { display: inline-block; margin-bottom: 15px; color: #007bff; text-decoration: none; font-weight: 600; font-size: 14px; }
+    
+    .sku-wrapper {
+      display: flex;
+      gap: 8px;
     }
-    .btn-back:hover { text-decoration: underline; }
+    .btn-check {
+      background-color: #3498db;
+      color: white;
+      border: none;
+      padding: 0 15px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     button[type="submit"] { 
       width: 100%; 
       padding: 12px; 
@@ -71,7 +79,6 @@
 </head>
 <body>
 
-<!-- TOMBOL NAVIGASI KEMBALI KE HUB UTAMA -->
 <a href="index.html" class="btn-back">← Kembali ke Hub Utama</a>
 
 <div class="card">
@@ -80,7 +87,10 @@
     
     <div class="form-group">
       <label for="articleNum">Article Number</label>
-      <input type="text" id="articleNum" placeholder="Masukkan nomor artikel..." oninput="lookupArticle()" required>
+      <div class="sku-wrapper">
+        <input type="text" id="articleNum" placeholder="Masukkan nomor artikel..." required>
+        <button type="button" class="btn-check" onclick="lookupArticle()">Cek SKU</button>
+      </div>
     </div>
 
     <div class="form-group">
@@ -112,12 +122,142 @@
 </div>
 
 <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwJlleevzl0JOIkNtYM97Wn50yWchJWgn8xqo-snDvKA8ZXxLqc4E4eIdmhLqRrnZbmeA/exec";
+  const SCRIPT_URL = "<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Input Lost Sales Toko</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body { 
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+      max-width: 650px; 
+      margin: 20px auto; 
+      padding: 0 15px; 
+      background-color: #f4f6f8; 
+      color: #333; 
+    }
+    .card { background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    h2, h3 { margin-top: 0; color: #2c3e50; text-align: center; }
+    .form-group { margin-bottom: 15px; }
+    label { display: block; font-weight: 600; margin-bottom: 5px; color: #444; font-size: 14px; }
+    input { 
+      width: 100%; 
+      padding: 10px; 
+      border: 1px solid #ccc; 
+      border-radius: 6px; 
+      box-sizing: border-box; 
+      font-size: 14px; 
+      font-family: inherit;
+    }
+    .btn-back { display: inline-block; margin-bottom: 15px; color: #007bff; text-decoration: none; font-weight: 600; font-size: 14px; }
+    
+    .sku-wrapper {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-check {
+      background-color: #3498db;
+      color: white;
+      border: none;
+      padding: 0 15px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button[type="submit"] { 
+      width: 100%; 
+      padding: 12px; 
+      background-color: #ff5a00; 
+      color: white; 
+      border: none; 
+      border-radius: 6px; 
+      font-size: 16px; 
+      font-weight: 700; 
+      cursor: pointer; 
+      font-family: inherit;
+      margin-top: 10px;
+    }
+    button:disabled { background-color: #ffaa80; }
+    #status { margin-top: 15px; text-align: center; font-weight: 600; }
+
+    /* Rekap List Styling */
+    .ls-item { 
+      background: #fff5f0; 
+      border-left: 4px solid #ff5a00; 
+      padding: 12px; 
+      border-radius: 6px; 
+      margin-bottom: 10px;
+    }
+    .ls-header { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 12px; color: #666; }
+    .ls-title { font-size: 15px; font-weight: 700; color: #2c3e50; }
+    .ls-qty { color: #d35400; font-weight: 700; font-size: 13px; margin-top: 3px; }
+  </style>
+</head>
+<body>
+
+<a href="index.html" class="btn-back">← Kembali ke Hub Utama</a>
+
+<div class="card">
+  <h2>📉 Input Lost Sales Toko</h2>
+  <form id="lostSalesForm">
+    
+    <div class="form-group">
+      <label for="articleNum">Article Number</label>
+      <div class="sku-wrapper">
+        <input type="text" id="articleNum" placeholder="Masukkan nomor artikel..." required>
+        <button type="button" class="btn-check" onclick="lookupArticle()">Cek SKU</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="articleName">Article Name</label>
+      <input type="text" id="articleName" placeholder="Memuat data master..." readonly style="background:#e9ecef;">
+    </div>
+
+    <div class="form-group">
+      <label for="qty">Jumlah (Pcs)</label>
+      <input type="number" id="qty" min="1" placeholder="Berapa pcs lost sales" required>
+    </div>
+
+    <div class="form-group">
+      <label for="pic">PIC Handle</label>
+      <input type="text" id="pic" placeholder="Nama staff toko" required>
+    </div>
+
+    <button type="submit" id="btnSubmit">Kirim Lost Sales</button>
+  </form>
+  <div id="status"></div>
+</div>
+
+<!-- REKAPAN DATA LOST SALES -->
+<div class="card">
+  <h3>📋 Rekapan Lost Sales</h3>
+  <div id="rekapContainer">
+    <small style="text-align:center; display:block; color:#777;">Memuat rekapan lost sales...</small>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwj4uvDWjImdIkwZTZYkuD5xiYT3PQun7hzDO5SnXcLYMWfJ5UB9yfArfaL0qOZwso";
   let masterArticles = {};
 
   document.addEventListener("DOMContentLoaded", () => {
     loadMasterArticles();
     loadLostSales();
+
+    // Event listener serbaguna saat mengetik atau paste SKU
+    const skuInput = document.getElementById('articleNum');
+    skuInput.addEventListener('input', lookupArticle);
+    skuInput.addEventListener('change', lookupArticle);
+    skuInput.addEventListener('keyup', lookupArticle);
   });
 
   function loadMasterArticles() {
@@ -134,16 +274,174 @@
   }
 
   function lookupArticle() {
-    const num = document.getElementById('articleNum').value.trim();
+    const rawVal = document.getElementById('articleNum').value;
+    if (!rawVal) {
+      const nameInput = document.getElementById('articleName');
+      nameInput.value = "";
+      nameInput.placeholder = "Otomatis terisi dari master...";
+      nameInput.readOnly = true;
+      nameInput.style.background = "#e9ecef";
+      return;
+    }
+
+    const num = String(rawVal).trim().toLowerCase();
     const nameInput = document.getElementById('articleName');
     
-    if (masterArticles[num]) {
-      nameInput.value = masterArticles[num];
+    // Cari key di master data (pencarian fleksibel abaikan huruf besar/kecil & spasi)
+    let foundKey = Object.keys(masterArticles).find(k => String(k).trim().toLowerCase() === num);
+
+    if (foundKey) {
+      nameInput.value = masterArticles[foundKey];
       nameInput.readOnly = true;
       nameInput.style.background = "#e9ecef";
     } else {
       nameInput.value = "";
-      nameInput.placeholder = num ? "Artikel tidak ada di master. Ketik manual..." : "Otomatis terisi dari master...";
+      nameInput.placeholder = "Artikel tidak ada di master. Ketik manual...";
+      nameInput.readOnly = false;
+      nameInput.style.background = "#fff";
+    }
+  }
+
+  function loadLostSales() {
+    fetch(`${SCRIPT_URL}?action=getLostSales`)
+      .then(res => res.json())
+      .then(data => {
+        renderRekap(data);
+      })
+      .catch(err => {
+        document.getElementById('rekapContainer').innerHTML = '<small style="color:red; text-align:center; display:block;">Gagal memuat data rekapan.</small>';
+      });
+  }
+
+  function formatDateIndo(dateString) {
+    if (!dateString) return '-';
+    const d = new Date(dateString);
+    if (isNaN(d.getTime())) return dateString.toString().substring(0, 10);
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const year = d.getFullYear();
+    return `${day}/${month}/${year}`;
+  }
+
+  function renderRekap(data) {
+    const container = document.getElementById('rekapContainer');
+    if (!data || data.length === 0) {
+      container.innerHTML = '<small style="color:#888; text-align:center; display:block;">Belum ada data lost sales.</small>';
+      return;
+    }
+
+    const dataReverse = [...data].reverse();
+
+    container.innerHTML = dataReverse.map(item => `
+      <div class="ls-item">
+        <div class="ls-header">
+          <span>📅 ${formatDateIndo(item.tanggal)}</span>
+          <span>👤 PIC: <strong>${item.pic}</strong></span>
+        </div>
+        <div class="ls-title">${item.articleName} <small style="font-weight:normal; color:#555;">(${item.articleNum})</small></div>
+        <div class="ls-qty">Lost Sales: ${item.qty} Pcs</div>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('lostSalesForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btnSubmit');
+    const status = document.getElementById('status');
+
+    btn.disabled = true;
+    btn.innerText = "Mengirim...";
+    status.innerText = "";
+
+    const payload = {
+      formType: "lost_sales",
+      articleNum: document.getElementById('articleNum').value,
+      articleName: document.getElementById('articleName').value,
+      qty: document.getElementById('qty').value,
+      pic: document.getElementById('pic').value
+    };
+
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    })
+    .then(res => res.json())
+    .then(data => {
+      status.style.color = "green";
+      status.innerText = "✓ Data Lost Sales Berhasil Disimpan!";
+      document.getElementById('lostSalesForm').reset();
+      document.getElementById('articleName').style.background = "#e9ecef";
+      document.getElementById('articleName').readOnly = true;
+      loadLostSales();
+    })
+    .catch(err => {
+      status.style.color = "green";
+      status.innerText = "✓ Data Lost Sales Berhasil Dikirim!";
+      document.getElementById('lostSalesForm').reset();
+      document.getElementById('articleName').style.background = "#e9ecef";
+      document.getElementById('articleName').readOnly = true;
+      setTimeout(loadLostSales, 1000);
+    })
+    .finally(() => {
+      btn.disabled = false;
+      btn.innerText = "Kirim Lost Sales";
+    });
+  });
+</script>
+
+</body>
+</html>";
+  let masterArticles = {};
+
+  document.addEventListener("DOMContentLoaded", () => {
+    loadMasterArticles();
+    loadLostSales();
+
+    // Event listener serbaguna saat mengetik atau paste SKU
+    const skuInput = document.getElementById('articleNum');
+    skuInput.addEventListener('input', lookupArticle);
+    skuInput.addEventListener('change', lookupArticle);
+    skuInput.addEventListener('keyup', lookupArticle);
+  });
+
+  function loadMasterArticles() {
+    fetch(`${SCRIPT_URL}?action=getMasterArticles`)
+      .then(res => res.json())
+      .then(data => {
+        masterArticles = data;
+        document.getElementById('articleName').placeholder = "Otomatis terisi dari master...";
+      })
+      .catch(err => {
+        console.error("Gagal memuat master article", err);
+        document.getElementById('articleName').placeholder = "Ketik manual jika tidak terdaftar...";
+      });
+  }
+
+  function lookupArticle() {
+    const rawVal = document.getElementById('articleNum').value;
+    if (!rawVal) {
+      const nameInput = document.getElementById('articleName');
+      nameInput.value = "";
+      nameInput.placeholder = "Otomatis terisi dari master...";
+      nameInput.readOnly = true;
+      nameInput.style.background = "#e9ecef";
+      return;
+    }
+
+    const num = String(rawVal).trim().toLowerCase();
+    const nameInput = document.getElementById('articleName');
+    
+    // Cari key di master data (pencarian fleksibel abaikan huruf besar/kecil & spasi)
+    let foundKey = Object.keys(masterArticles).find(k => String(k).trim().toLowerCase() === num);
+
+    if (foundKey) {
+      nameInput.value = masterArticles[foundKey];
+      nameInput.readOnly = true;
+      nameInput.style.background = "#e9ecef";
+    } else {
+      nameInput.value = "";
+      nameInput.placeholder = "Artikel tidak ada di master. Ketik manual...";
       nameInput.readOnly = false;
       nameInput.style.background = "#fff";
     }
