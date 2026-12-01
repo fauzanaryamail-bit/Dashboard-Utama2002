@@ -33,7 +33,7 @@
     }
     textarea { resize: vertical; }
 
-    /* STYLING MULTIPLE CHOICE BULAN (RADIO GRID) */
+    /* STYLING MULTIPLE SELECT / CHECKBOX GRID */
     .month-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -103,28 +103,28 @@
       <input type="text" id="nama" placeholder="Nama lengkap customer" required>
     </div>
 
-    <!-- MULTIPLE CHOICE GRID PILIHAN BULAN -->
+    <!-- MULTIPLE CHOICE CHECKBOX GRID (BISA PILIH LEBIH DARI SATU) -->
     <div class="form-group">
-      <label>Bulan Registrasi <small style="font-weight:normal; color:#666;">(Pilih salah satu)</small></label>
+      <label>Bulan Registrasi <small style="font-weight:normal; color:#666;">(Bisa pilih lebih dari satu)</small></label>
       <div class="month-grid">
-        <label class="month-option"><input type="radio" name="bulan" value="Januari" required> Jan</label>
-        <label class="month-option"><input type="radio" name="bulan" value="Februari"> Feb</label>
-        <label class="month-option"><input type="radio" name="bulan" value="Maret"> Mar</label>
-        <label class="month-option"><input type="radio" name="bulan" value="April"> Apr</label>
-        <label class="month-option"><input type="radio" name="bulan" value="Mei"> Mei</label>
-        <label class="month-option"><input type="radio" name="bulan" value="Juni"> Jun</label>
-        <label class="month-option"><input type="radio" name="bulan" value="Juli"> Jul</label>
-        <label class="month-option"><input type="radio" name="bulan" value="Agustus"> Agu</label>
-        <label class="month-option"><input type="radio" name="bulan" value="September"> Sep</label>
-        <label class="month-option"><input type="radio" name="bulan" value="Oktober"> Okt</label>
-        <label class="month-option"><input type="radio" name="bulan" value="November"> Nov</label>
-        <label class="month-option"><input type="radio" name="bulan" value="Desember"> Des</label>
+        <label class="month-option"><input type="checkbox" name="bulan" value="Januari"> Jan</label>
+        <label class="month-option"><input type="checkbox" name="bulan" value="Februari"> Feb</label>
+        <label class="month-option"><input type="checkbox" name="bulan" value="Maret"> Mar</label>
+        <label class="month-option"><input type="checkbox" name="bulan" value="April"> Apr</label>
+        <label class="month-option"><input type="checkbox" name="bulan" value="Mei"> Mei</label>
+        <label class="month-option"><input type="checkbox" name="bulan" value="Juni"> Jun</label>
+        <label class="month-option"><input type="checkbox" name="bulan" value="Juli"> Jul</label>
+        <label class="month-option"><input type="checkbox" name="bulan" value="Agustus"> Agu</label>
+        <label class="month-option"><input type="checkbox" name="bulan" value="September"> Sep</label>
+        <label class="month-option"><input type="checkbox" name="bulan" value="Oktober"> Okt</label>
+        <label class="month-option"><input type="checkbox" name="bulan" value="November"> Nov</label>
+        <label class="month-option"><input type="checkbox" name="bulan" value="Desember"> Des</label>
       </div>
     </div>
 
     <div class="form-group">
       <label for="noStruk">Nomor Struk Transaksi</label>
-      <input type="text" id="noStruk" placeholder="Contoh: 2002-xxxxxx" required>
+      <input type="text" id="noStruk" placeholder="Contoh: POS-12345" required>
     </div>
 
     <div class="form-group">
@@ -153,9 +153,15 @@
   document.getElementById('eccForm').addEventListener('submit', function(e) {
     e.preventDefault();
     
-    // Ambil nilai dari radio button bulan yang terpilih
-    const selectedBulanElem = document.querySelector('input[name="bulan"]:checked');
-    const selectedBulan = selectedBulanElem ? selectedBulanElem.value : "";
+    // Ambil semua bulan yang dicentang dan gabungkan dengan koma
+    const checkedBulanNodes = document.querySelectorAll('input[name="bulan"]:checked');
+    if (checkedBulanNodes.length === 0) {
+      alert("Silakan pilih minimal 1 bulan registrasi!");
+      return;
+    }
+    
+    const selectedBulanArr = Array.from(checkedBulanNodes).map(node => node.value);
+    const selectedBulan = selectedBulanArr.join(", ");
 
     const btn = document.getElementById('btnSubmit');
     const status = document.getElementById('status');
