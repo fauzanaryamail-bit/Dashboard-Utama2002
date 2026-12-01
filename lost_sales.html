@@ -32,21 +32,7 @@
       font-family: inherit;
     }
     .btn-back { display: inline-block; margin-bottom: 15px; color: #007bff; text-decoration: none; font-weight: 600; font-size: 14px; }
-    
-    .sku-wrapper {
-      display: flex;
-      gap: 8px;
-    }
-    .btn-check {
-      background-color: #ff5a00;
-      color: white;
-      border: none;
-      padding: 0 15px;
-      border-radius: 6px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
+    .btn-back:hover { text-decoration: underline; }
 
     button[type="submit"] { 
       width: 100%; 
@@ -87,15 +73,12 @@
     
     <div class="form-group">
       <label for="articleNum">Article Number</label>
-      <div class="sku-wrapper">
-        <input type="text" id="articleNum" placeholder="Masukkan nomor artikel..." required>
-        <button type="button" class="btn-check" id="btnCekSku" onclick="lookupArticle()">Cek SKU</button>
-      </div>
+      <input type="text" id="articleNum" placeholder="Masukkan nomor artikel..." required autocomplete="off">
     </div>
 
     <div class="form-group">
       <label for="articleName">Article Name</label>
-      <input type="text" id="articleName" placeholder="Otomatis terisi..." readonly style="background:#e9ecef;">
+      <input type="text" id="articleName" placeholder="Memuat data master..." readonly style="background:#e9ecef;">
     </div>
 
     <div class="form-group">
@@ -123,84 +106,70 @@
 
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw_ngQIj0vkMI3gS4hyP2by3UW9qicPIE3p8qBCTKWRcWyyNi5bO4rB6K9ZreHBevHgXA/exec";
-  let masterArticles = null;
+  let masterArticles = {};
 
   document.addEventListener("DOMContentLoaded", function() {
+    loadMasterArticles();
     loadLostSales();
 
     const skuInput = document.getElementById('articleNum');
     if (skuInput) {
-      skuInput.addEventListener('change', lookupArticle);
+      // Pemicu auto-lookup langsung saat ngetik, paste, atau selesai ketik
+      ['input', 'change', 'keyup', 'paste'].forEach(function(evt) {
+        skuInput.addEventListener(evt, lookupArticle);
+      });
     }
   });
 
+  // Load data master artikel di awal
+  function loadMasterArticles() {
+    fetch(SCRIPT_URL + '?action=getMasterArticles')
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        masterArticles = data || {};
+        document.getElementById('articleName').placeholder = "Otomatis terisi saat SKU dimasukkan...";
+        // Cek ulang jika user sudah duluan ngetik sebelum master selesai ke-load
+        lookupArticle();
+      })
+      .catch(function(err) {
+        console.error("Gagal memuat master article", err);
+        document.getElementById('articleName').placeholder = "Ketik nama artikel manual...";
+        document.getElementById('articleName').readOnly = false;
+        document.getElementById('articleName').style.background = "#fff";
+      });
+  }
+
+  // Auto Lookup Otomatis (Tanpa Klik)
   function lookupArticle() {
     const rawVal = document.getElementById('articleNum').value;
     const nameInput = document.getElementById('articleName');
-    const btnCek = document.getElementById('btnCekSku');
 
     if (!rawVal) {
       nameInput.value = "";
-      nameInput.placeholder = "Otomatis terisi...";
+      nameInput.placeholder = "Otomatis terisi saat SKU dimasukkan...";
       nameInput.readOnly = true;
       nameInput.style.background = "#e9ecef";
       return;
     }
 
     const searchSku = String(rawVal).trim().toLowerCase();
+    
+    // Cari SKU di master data
+    let foundKey = Object.keys(masterArticles).find(function(k) {
+      return String(k).trim().toLowerCase() === searchSku;
+    });
 
-    // Gunakan cache jika data sudah pernah ditarik
-    if (masterArticles) {
-      let foundKey = Object.keys(masterArticles).find(function(k) {
-        return String(k).trim().toLowerCase() === searchSku;
-      });
-
-      if (foundKey) {
-        nameInput.value = masterArticles[foundKey];
-        nameInput.readOnly = true;
-        nameInput.style.background = "#e9ecef";
-      } else {
-        nameInput.value = "";
-        nameInput.placeholder = "SKU tidak ditemukan. Ketik nama manual...";
-        nameInput.readOnly = false;
-        nameInput.style.background = "#fff";
-      }
-      return;
+    if (foundKey) {
+      nameInput.value = masterArticles[foundKey];
+      nameInput.readOnly = true;
+      nameInput.style.background = "#e9ecef";
+    } else {
+      // Jika SKU tidak ada di master, buka kolom untuk diketik manual
+      nameInput.value = "";
+      nameInput.placeholder = "SKU tidak ditemukan di master. Ketik nama manual...";
+      nameInput.readOnly = false;
+      nameInput.style.background = "#fff";
     }
-
-    // Tarik master data cepat 1x
-    btnCek.innerText = "⏳...";
-    btnCek.disabled = true;
-
-    fetch(SCRIPT_URL + '?action=getMasterArticles')
-      .then(function(res) { return res.json(); })
-      .then(function(data) {
-        masterArticles = data || {};
-        let directKey = Object.keys(masterArticles).find(function(k) {
-          return String(k).trim().toLowerCase() === searchSku;
-        });
-
-        if (directKey) {
-          nameInput.value = masterArticles[directKey];
-          nameInput.readOnly = true;
-          nameInput.style.background = "#e9ecef";
-        } else {
-          nameInput.value = "";
-          nameInput.placeholder = "SKU tidak terdaftar. Silakan ketik manual...";
-          nameInput.readOnly = false;
-          nameInput.style.background = "#fff";
-          nameInput.focus();
-        }
-      })
-      .catch(function() {
-        nameInput.readOnly = false;
-        nameInput.style.background = "#fff";
-        nameInput.placeholder = "Ketik nama artikel manual...";
-      })
-      .finally(function() {
-        btnCek.innerText = "Cek SKU";
-        btnCek.disabled = false;
-      });
   }
 
   function loadLostSales() {
