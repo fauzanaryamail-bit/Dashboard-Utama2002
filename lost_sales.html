@@ -95,7 +95,7 @@
 
     <div class="form-group">
       <label for="articleName">Article Name</label>
-      <input type="text" id="articleName" placeholder="Memuat data master..." readonly style="background:#e9ecef;">
+      <input type="text" id="articleName" placeholder="Otomatis terisi..." readonly style="background:#e9ecef;">
     </div>
 
     <div class="form-group">
@@ -122,36 +122,17 @@
 </div>
 
 <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxaIAuW07N1iMPR8D9f1Z9Vzee8o4fW2QA1JDI9XEdqTuLGEnrMpc2C-MYonE56gqt_Lg/exec";
-  let masterArticles = {};
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw_ngQIj0vkMI3gS4hyP2by3UW9qicPIE3p8qBCTKWRcWyyNi5bO4rB6K9ZreHBevHgXA/exec";
+  let masterArticles = null;
 
   document.addEventListener("DOMContentLoaded", function() {
-    loadMasterArticles();
     loadLostSales();
 
     const skuInput = document.getElementById('articleNum');
     if (skuInput) {
-      skuInput.addEventListener('input', lookupArticle);
       skuInput.addEventListener('change', lookupArticle);
-      skuInput.addEventListener('keyup', lookupArticle);
     }
   });
-
-  // Load Master Article (Multi-method bypass CORS)
-  function loadMasterArticles() {
-    fetch(SCRIPT_URL + '?action=getMasterArticles')
-      .then(function(res) { return res.json(); })
-      .then(function(data) {
-        if (data && typeof data === 'object') {
-          masterArticles = data;
-          document.getElementById('articleName').placeholder = "Otomatis terisi dari master...";
-        }
-      })
-      .catch(function(err) {
-        console.error("Fetch gagal, mencoba fallback...", err);
-        document.getElementById('articleName').placeholder = "Ketik manual jika tidak terdaftar...";
-      });
-  }
 
   function lookupArticle() {
     const rawVal = document.getElementById('articleNum').value;
@@ -160,27 +141,34 @@
 
     if (!rawVal) {
       nameInput.value = "";
-      nameInput.placeholder = "Otomatis terisi dari master...";
+      nameInput.placeholder = "Otomatis terisi...";
       nameInput.readOnly = true;
       nameInput.style.background = "#e9ecef";
       return;
     }
 
     const searchSku = String(rawVal).trim().toLowerCase();
-    
-    // 1. Cek di memori lokal jika master sudah ter-load
-    let foundKey = Object.keys(masterArticles).find(function(k) {
-      return String(k).trim().toLowerCase() === searchSku;
-    });
 
-    if (foundKey) {
-      nameInput.value = masterArticles[foundKey];
-      nameInput.readOnly = true;
-      nameInput.style.background = "#e9ecef";
+    // Gunakan cache jika data sudah pernah ditarik
+    if (masterArticles) {
+      let foundKey = Object.keys(masterArticles).find(function(k) {
+        return String(k).trim().toLowerCase() === searchSku;
+      });
+
+      if (foundKey) {
+        nameInput.value = masterArticles[foundKey];
+        nameInput.readOnly = true;
+        nameInput.style.background = "#e9ecef";
+      } else {
+        nameInput.value = "";
+        nameInput.placeholder = "SKU tidak ditemukan. Ketik nama manual...";
+        nameInput.readOnly = false;
+        nameInput.style.background = "#fff";
+      }
       return;
     }
 
-    // 2. Jika tidak langsung ketemu, lakukan pencarian langsung ke Apps Script saat tombol Cek SKU diklik
+    // Tarik master data cepat 1x
     btnCek.innerText = "⏳...";
     btnCek.disabled = true;
 
@@ -198,7 +186,7 @@
           nameInput.style.background = "#e9ecef";
         } else {
           nameInput.value = "";
-          nameInput.placeholder = "SKU tidak ditemukan. Silakan ketik nama manual...";
+          nameInput.placeholder = "SKU tidak terdaftar. Silakan ketik manual...";
           nameInput.readOnly = false;
           nameInput.style.background = "#fff";
           nameInput.focus();
@@ -252,7 +240,7 @@
           '<span>👤 PIC: <strong>' + item.pic + '</strong></span>' +
         '</div>' +
         '<div class="ls-title">' + item.articleName + ' <small style="font-weight:normal; color:#555;">(' + item.articleNum + ')</small></div>' +
-        '<div class="ls-qty">Lost Sales: ' + item.qty} Pcs</div>' +
+        '<div class="ls-qty">Lost Sales: ' + item.qty + ' Pcs</div>' +
       '</div>';
     }).join('');
   }
