@@ -50,7 +50,7 @@
     button:disabled { background-color: #ffaa80; }
     #status { margin-top: 15px; text-align: center; font-weight: 600; }
 
-    /* Rekap Card Simpel */
+    /* Rekap Card Simpel & Presisi */
     .ls-item { 
       background: #fff; 
       border: 1px solid #e2e8f0;
@@ -110,7 +110,7 @@
 </div>
 
 <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbygTJw-VKWFT5MLEKvc4Ss2NSx4NyEWXdMDTPumH9AlMoZDWRv3-HCejf7jwbEFa_sWaA/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyHI757tuclH28dA2ARGIcjzheCAEVot12L1M4RaeSBZ9MJDEQr4a4rPdoOzLqdIHIRnA/exec";
   let masterArticles = {};
 
   document.addEventListener("DOMContentLoaded", function() {
@@ -184,7 +184,7 @@
   function formatDateIndo(dateString) {
     if (!dateString) return '-';
     const d = new Date(dateString);
-    if (isNaN(d.getTime())) return dateString.toString().substring(0, 10);
+    if (isNaN(d.getTime())) return String(dateString).substring(0, 10);
     const day = String(d.getDate()).padStart(2, '0');
     const month = String(d.getMonth() + 1).padStart(2, '0');
     const year = d.getFullYear();
@@ -206,7 +206,7 @@
           '<span>📅 ' + formatDateIndo(item.tanggal) + '</span>' +
         '</div>' +
         '<div class="ls-title">' + item.articleName + '</div>' +
-        '<div class="ls-sku">SKU: ' + item.articleNum + '</div>' +
+        '<div class="ls-sku">SKU / Art No: ' + item.articleNum + '</div>' +
         '<div class="ls-footer">' +
           '<span class="ls-qty">Lost: ' + item.qty + ' Pcs</span>' +
           '<span class="ls-pic">👤 PIC: ' + item.pic + '</span>' +
