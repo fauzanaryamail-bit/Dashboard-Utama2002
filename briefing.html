@@ -51,7 +51,6 @@
     #status { margin-top: 15px; text-align: center; font-weight: 600; }
     .section-title { font-weight: 700; color: #ff5a00; border-bottom: 2px solid #ff5a00; padding-bottom: 5px; margin: 20px 0 15px; font-size: 15px; }
     
-    /* Dynamic Container */
     #customActionContainer { display: none; margin-top: 10px; }
   </style>
 </head>
@@ -68,13 +67,13 @@
       <input type="date" id="tanggal" required>
     </div>
 
+    <!-- 1. SHIFT (HANYA PAGI & SIANG) -->
     <div class="form-group">
       <label for="shift">Shift</label>
       <select id="shift" required>
         <option value="">-- Pilih Shift --</option>
         <option value="Pagi">Pagi</option>
         <option value="Siang">Siang</option>
-        <option value="Full Day">Full Day</option>
       </select>
     </div>
 
@@ -102,23 +101,42 @@
     <div class="form-group"><label for="insightSH">Store Head</label><input type="text" id="insightSH" placeholder="Insight Store Head"></div>
     <div class="form-group"><label for="insightBM">BM / Manajemen</label><input type="text" id="insightBM" placeholder="Insight BM"></div>
 
+    <!-- 2. ACTION PLAN OPSI BARU -->
     <div class="section-title">🎯 ACTION PLAN</div>
 
     <div class="form-group">
       <label for="actionPlan">Action Plan Utama</label>
       <select id="actionPlan" onchange="toggleCustomAction()" required>
         <option value="">-- Pilih Action Plan Utama --</option>
-        <option value="Focus Drive Sales & Up Selling Promo">Focus Drive Sales & Up Selling Promo</option>
-        <option value="Peningkatan Pelayanan & LAST Method">Peningkatan Pelayanan & LAST Method</option>
-        <option value="Stock Opname & Rapikan Area Display/Gudang">Stock Opname & Rapikan Area Display/Gudang</option>
+        <option value="Blind Counting">Blind Counting</option>
+        <option value="Follow-up Customer EA">Follow-up Customer EA</option>
+        <option value="Roleplay">Roleplay</option>
+        <option value="Pembuatan Konten">Pembuatan Konten</option>
         <option value="Lainnya">Lainnya (Tulis Sendiri)</option>
       </select>
     </div>
 
-    <!-- KOTAK KETIK SENDIRI (Otomatis Muncul jika pilih Lainnya) -->
     <div class="form-group" id="customActionContainer">
       <label for="customActionPlan">Detail Action Plan (Tulis Sendiri)</label>
       <textarea id="customActionPlan" placeholder="Tuliskan detail action plan di sini..."></textarea>
+    </div>
+
+    <!-- 3. SECTION BARU: REFRESHMENT MATERI -->
+    <div class="section-title">📚 REFRESHMENT MATERI (OPSIONAL)</div>
+
+    <div class="form-group">
+      <label for="materiJenis">Jenis Refreshment Materi</label>
+      <select id="materiJenis">
+        <option value="-">-- Tidak Ada Refreshment --</option>
+        <option value="SOP Toko">SOP Toko</option>
+        <option value="Product Knowledge">Product Knowledge</option>
+        <option value="ESS / System">ESS / System</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="materiDetail">Detail / Rangkuman Materi</label>
+      <textarea id="materiDetail" placeholder="Isi poin-poin refreshment materi yang disampaikan saat briefing..."></textarea>
     </div>
 
     <button type="submit" id="btnSubmit">Kirim Briefing & Share WA</button>
@@ -134,7 +152,6 @@
     document.getElementById('tanggal').value = today;
   });
 
-  // Fungsi Tampil/Sembunyi Kotak Tulis Sendiri
   function toggleCustomAction() {
     const selectVal = document.getElementById('actionPlan').value;
     const container = document.getElementById('customActionContainer');
@@ -178,9 +195,10 @@
     
     const actionPlanVal = document.getElementById('actionPlan').value;
     const customActionVal = document.getElementById('customActionPlan').value;
-    
-    // Gabungkan isi action plan
     const finalActionPlan = (actionPlanVal === "Lainnya") ? customActionVal : actionPlanVal;
+
+    const materiJenis = document.getElementById('materiJenis').value;
+    const materiDetail = document.getElementById('materiDetail').value || "-";
 
     const payload = {
       formType: "briefing",
@@ -189,7 +207,9 @@
       insightKasir: kasir, insightGudang: gudang, insightWAB: wab, insightVM: vm,
       insightLeader: leader, insightSH: sh, insightBM: bm, 
       actionPlan: finalActionPlan,
-      customActionPlan: customActionVal
+      customActionPlan: customActionVal,
+      materiJenis: materiJenis,
+      materiDetail: materiDetail
     };
 
     fetch(SCRIPT_URL, {
@@ -216,8 +236,13 @@
         `• *Leader:* ${leader}\n` +
         `• *Store Head:* ${sh}\n` +
         `• *BM/Manajemen:* ${bm}\n\n` +
-        `🎯 *ACTION PLAN:*\n${finalActionPlan}\n\n` +
-        `_Semangat bertugas team! 🧗‍♂️_`;
+        `🎯 *ACTION PLAN:*\n${finalActionPlan}\n`;
+
+      if (materiJenis !== "-") {
+        textWA += `\n📚 *REFRESHMENT MATERI (${materiJenis}):*\n${materiDetail}\n`;
+      }
+
+      textWA += `\n_Semangat bertugas team! 🧗‍♂️_`;
 
       const encodedText = encodeURIComponent(textWA);
       window.open(`https://api.whatsapp.com/send?text=${encodedText}`, '_blank');
