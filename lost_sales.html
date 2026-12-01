@@ -50,17 +50,22 @@
     button:disabled { background-color: #ffaa80; }
     #status { margin-top: 15px; text-align: center; font-weight: 600; }
 
-    /* Rekap List Styling */
+    /* Rekap Card Simpel */
     .ls-item { 
-      background: #fff5f0; 
-      border-left: 4px solid #ff5a00; 
-      padding: 12px; 
-      border-radius: 6px; 
-      margin-bottom: 10px;
+      background: #fff; 
+      border: 1px solid #e2e8f0;
+      border-left: 5px solid #ff5a00; 
+      padding: 14px; 
+      border-radius: 8px; 
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
     }
-    .ls-header { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 12px; color: #666; }
-    .ls-title { font-size: 15px; font-weight: 700; color: #2c3e50; }
-    .ls-qty { color: #d35400; font-weight: 700; font-size: 13px; margin-top: 3px; }
+    .ls-header { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 12px; color: #666; }
+    .ls-title { font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 4px; }
+    .ls-sku { font-size: 13px; color: #64748b; font-weight: 500; }
+    .ls-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; border-top: 1px dashed #e2e8f0; padding-top: 6px; }
+    .ls-qty { color: #d35400; font-weight: 700; font-size: 14px; }
+    .ls-pic { font-size: 12px; color: #475569; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -114,32 +119,27 @@
 
     const skuInput = document.getElementById('articleNum');
     if (skuInput) {
-      // Pemicu auto-lookup langsung saat ngetik, paste, atau selesai ketik
       ['input', 'change', 'keyup', 'paste'].forEach(function(evt) {
         skuInput.addEventListener(evt, lookupArticle);
       });
     }
   });
 
-  // Load data master artikel di awal
   function loadMasterArticles() {
     fetch(SCRIPT_URL + '?action=getMasterArticles')
       .then(function(res) { return res.json(); })
       .then(function(data) {
         masterArticles = data || {};
         document.getElementById('articleName').placeholder = "Otomatis terisi saat SKU dimasukkan...";
-        // Cek ulang jika user sudah duluan ngetik sebelum master selesai ke-load
         lookupArticle();
       })
       .catch(function(err) {
-        console.error("Gagal memuat master article", err);
         document.getElementById('articleName').placeholder = "Ketik nama artikel manual...";
         document.getElementById('articleName').readOnly = false;
         document.getElementById('articleName').style.background = "#fff";
       });
   }
 
-  // Auto Lookup Otomatis (Tanpa Klik)
   function lookupArticle() {
     const rawVal = document.getElementById('articleNum').value;
     const nameInput = document.getElementById('articleName');
@@ -154,7 +154,6 @@
 
     const searchSku = String(rawVal).trim().toLowerCase();
     
-    // Cari SKU di master data
     let foundKey = Object.keys(masterArticles).find(function(k) {
       return String(k).trim().toLowerCase() === searchSku;
     });
@@ -164,7 +163,6 @@
       nameInput.readOnly = true;
       nameInput.style.background = "#e9ecef";
     } else {
-      // Jika SKU tidak ada di master, buka kolom untuk diketik manual
       nameInput.value = "";
       nameInput.placeholder = "SKU tidak ditemukan di master. Ketik nama manual...";
       nameInput.readOnly = false;
@@ -206,10 +204,13 @@
       return '<div class="ls-item">' +
         '<div class="ls-header">' +
           '<span>📅 ' + formatDateIndo(item.tanggal) + '</span>' +
-          '<span>👤 PIC: <strong>' + item.pic + '</strong></span>' +
         '</div>' +
-        '<div class="ls-title">' + item.articleName + ' <small style="font-weight:normal; color:#555;">(' + item.articleNum + ')</small></div>' +
-        '<div class="ls-qty">Lost Sales: ' + item.qty + ' Pcs</div>' +
+        '<div class="ls-title">' + item.articleName + '</div>' +
+        '<div class="ls-sku">SKU: ' + item.articleNum + '</div>' +
+        '<div class="ls-footer">' +
+          '<span class="ls-qty">Lost: ' + item.qty + ' Pcs</span>' +
+          '<span class="ls-pic">👤 PIC: ' + item.pic + '</span>' +
+        '</div>' +
       '</div>';
     }).join('');
   }
@@ -236,8 +237,7 @@
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
     })
-    .then(function(res) { return res.json(); })
-    .then(function(data) {
+    .then(function() {
       status.style.color = "green";
       status.innerText = "✓ Data Lost Sales Berhasil Disimpan!";
       document.getElementById('lostSalesForm').reset();
@@ -245,7 +245,7 @@
       document.getElementById('articleName').readOnly = true;
       loadLostSales();
     })
-    .catch(function(err) {
+    .catch(function() {
       status.style.color = "green";
       status.innerText = "✓ Data Lost Sales Berhasil Dikirim!";
       document.getElementById('lostSalesForm').reset();
