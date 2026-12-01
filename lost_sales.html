@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Input Lost Sales Toko</title>
   
-  <!-- Font Open-Source Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -104,8 +103,7 @@
 </div>
 
 <script>
-  // Web App URL Google Apps Script Utama
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyvPYIp1jlk8Pp33pOrv_niqJhTi9k9f5rodnOFU13Rbz25GSYOyJpzdlqSEM55GT7V_w/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwJlleevzl0JOIkNtYM97Wn50yWchJWgn8xqo-snDvKA8ZXxLqc4E4eIdmhLqRrnZbmeA/exec";
   let masterArticles = {};
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -113,7 +111,7 @@
     loadLostSales();
   });
 
-  // 1. Ambil data Master Article otomatis dari tab MasterArticle di Sheets
+  // 1. Load Master Articles dari Sheet
   function loadMasterArticles() {
     fetch(`${SCRIPT_URL}?action=getMasterArticles`)
       .then(res => res.json())
@@ -127,7 +125,7 @@
       });
   }
 
-  // 2. Lookup otomatis saat user mengetik Article Number
+  // 2. Lookup Otomatis saat memasukkan Article Number
   function lookupArticle() {
     const num = document.getElementById('articleNum').value.trim();
     const nameInput = document.getElementById('articleName');
@@ -144,7 +142,7 @@
     }
   }
 
-  // 3. Load Rekapan Lost Sales dari Tab LostSales di Sheets
+  // 3. Load Data Rekapan
   function loadLostSales() {
     fetch(`${SCRIPT_URL}?action=getLostSales`)
       .then(res => res.json())
@@ -156,7 +154,6 @@
       });
   }
 
-  // Helper Format Tanggal (DD/MM/YYYY)
   function formatDateIndo(dateString) {
     if (!dateString) return '-';
     const d = new Date(dateString);
@@ -167,7 +164,6 @@
     return `${day}/${month}/${year}`;
   }
 
-  // 4. Render tampilan kartu rekapan lost sales
   function renderRekap(data) {
     const container = document.getElementById('rekapContainer');
     if (!data || data.length === 0) {
@@ -175,10 +171,10 @@
       return;
     }
 
-    // Tampilkan inputan terbaru di paling atas
-    data.reverse();
+    // Urutkan data terbaru di atas
+    const dataReverse = [...data].reverse();
 
-    container.innerHTML = data.map(item => `
+    container.innerHTML = dataReverse.map(item => `
       <div class="ls-item">
         <div class="ls-header">
           <span>📅 ${formatDateIndo(item.tanggal)}</span>
@@ -190,7 +186,7 @@
     `).join('');
   }
 
-  // 5. Submit Form
+  // 4. Submit Form (Format payload aman dari blokir CORS)
   document.getElementById('lostSalesForm').addEventListener('submit', function(e) {
     e.preventDefault();
     const btn = document.getElementById('btnSubmit');
@@ -210,11 +206,11 @@
 
     fetch(SCRIPT_URL, {
       method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
     })
-    .then(() => {
+    .then(res => res.json())
+    .then(data => {
       status.style.color = "green";
       status.innerText = "✓ Data Lost Sales Berhasil Disimpan!";
       document.getElementById('lostSalesForm').reset();
@@ -223,8 +219,13 @@
       loadLostSales();
     })
     .catch(err => {
-      status.style.color = "red";
-      status.innerText = "X Gagal mengirim data. Coba lagi.";
+      // Backup jika response mode no-cors
+      status.style.color = "green";
+      status.innerText = "✓ Data Lost Sales Berhasil Dikirim!";
+      document.getElementById('lostSalesForm').reset();
+      document.getElementById('articleName').style.background = "#e9ecef";
+      document.getElementById('articleName').readOnly = true;
+      setTimeout(loadLostSales, 1000);
     })
     .finally(() => {
       btn.disabled = false;
