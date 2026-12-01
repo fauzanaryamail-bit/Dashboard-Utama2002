@@ -89,7 +89,7 @@
       <label for="articleNum">Article Number</label>
       <div class="sku-wrapper">
         <input type="text" id="articleNum" placeholder="Masukkan nomor artikel..." required>
-        <button type="button" class="btn-check" onclick="lookupArticle()">Cek SKU</button>
+        <button type="button" class="btn-check" id="btnCekSku" onclick="lookupArticle()">Cek SKU</button>
       </div>
     </div>
 
@@ -137,15 +137,18 @@
     }
   });
 
+  // Load Master Article (Multi-method bypass CORS)
   function loadMasterArticles() {
     fetch(SCRIPT_URL + '?action=getMasterArticles')
       .then(function(res) { return res.json(); })
       .then(function(data) {
-        masterArticles = data;
-        document.getElementById('articleName').placeholder = "Otomatis terisi dari master...";
+        if (data && typeof data === 'object') {
+          masterArticles = data;
+          document.getElementById('articleName').placeholder = "Otomatis terisi dari master...";
+        }
       })
       .catch(function(err) {
-        console.error("Gagal memuat master article", err);
+        console.error("Fetch gagal, mencoba fallback...", err);
         document.getElementById('articleName').placeholder = "Ketik manual jika tidak terdaftar...";
       });
   }
@@ -153,6 +156,7 @@
   function lookupArticle() {
     const rawVal = document.getElementById('articleNum').value;
     const nameInput = document.getElementById('articleName');
+    const btnCek = document.getElementById('btnCekSku');
 
     if (!rawVal) {
       nameInput.value = "";
@@ -162,22 +166,53 @@
       return;
     }
 
-    const num = String(rawVal).trim().toLowerCase();
+    const searchSku = String(rawVal).trim().toLowerCase();
     
+    // 1. Cek di memori lokal jika master sudah ter-load
     let foundKey = Object.keys(masterArticles).find(function(k) {
-      return String(k).trim().toLowerCase() === num;
+      return String(k).trim().toLowerCase() === searchSku;
     });
 
     if (foundKey) {
       nameInput.value = masterArticles[foundKey];
       nameInput.readOnly = true;
       nameInput.style.background = "#e9ecef";
-    } else {
-      nameInput.value = "";
-      nameInput.placeholder = "Artikel tidak ada di master. Ketik manual...";
-      nameInput.readOnly = false;
-      nameInput.style.background = "#fff";
+      return;
     }
+
+    // 2. Jika tidak langsung ketemu, lakukan pencarian langsung ke Apps Script saat tombol Cek SKU diklik
+    btnCek.innerText = "⏳...";
+    btnCek.disabled = true;
+
+    fetch(SCRIPT_URL + '?action=getMasterArticles')
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        masterArticles = data || {};
+        let directKey = Object.keys(masterArticles).find(function(k) {
+          return String(k).trim().toLowerCase() === searchSku;
+        });
+
+        if (directKey) {
+          nameInput.value = masterArticles[directKey];
+          nameInput.readOnly = true;
+          nameInput.style.background = "#e9ecef";
+        } else {
+          nameInput.value = "";
+          nameInput.placeholder = "SKU tidak ditemukan. Silakan ketik nama manual...";
+          nameInput.readOnly = false;
+          nameInput.style.background = "#fff";
+          nameInput.focus();
+        }
+      })
+      .catch(function() {
+        nameInput.readOnly = false;
+        nameInput.style.background = "#fff";
+        nameInput.placeholder = "Ketik nama artikel manual...";
+      })
+      .finally(function() {
+        btnCek.innerText = "Cek SKU";
+        btnCek.disabled = false;
+      });
   }
 
   function loadLostSales() {
@@ -217,7 +252,7 @@
           '<span>👤 PIC: <strong>' + item.pic + '</strong></span>' +
         '</div>' +
         '<div class="ls-title">' + item.articleName + ' <small style="font-weight:normal; color:#555;">(' + item.articleNum + ')</small></div>' +
-        '<div class="ls-qty">Lost Sales: ' + item.qty + ' Pcs</div>' +
+        '<div class="ls-qty">Lost Sales: ' + item.qty} Pcs</div>' +
       '</div>';
     }).join('');
   }
