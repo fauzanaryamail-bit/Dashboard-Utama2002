@@ -38,7 +38,7 @@
     button[type="submit"] { 
       width: 100%; 
       padding: 12px; 
-      background-color: #8e44ad; 
+      background-color: #ff5a00; 
       color: white; 
       border: none; 
       border-radius: 6px; 
@@ -48,7 +48,7 @@
       font-family: inherit;
       margin-top: 10px;
     }
-    button:disabled { background-color: #c59cd6; }
+    button:disabled { background-color: #ffaa80; }
     #status { margin-top: 15px; text-align: center; font-weight: 600; }
 
     /* Ringkasan Cards */
@@ -109,13 +109,7 @@
       <textarea id="remarks" placeholder="Contoh: Potong celana 3cm, jahit lipat..." required></textarea>
     </div>
 
-    <div class="form-group">
-      <label for="waTujuan">Nomor WA Tujuan Notifikasi (Opsional)</label>
-      <input type="text" id="waTujuan" placeholder="Contoh: 08123456789 (Kosongkan jika mau pilih kontak/grup manual)">
-      <small style="color:#666; font-size:12px;">Masukkan nomor WA penjahit/PIC toko tujuan, atau kosongkan untuk memilih grup WA secara manual.</small>
-    </div>
-
-    <button type="submit" id="btnSubmit">Kirim Alterasi & Notif WA</button>
+    <button type="submit" id="btnSubmit">Kirim Alterasi & Direct WA</button>
   </form>
   <div id="status"></div>
 </div>
@@ -142,6 +136,9 @@
 
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw_ngQIj0vkMI3gS4hyP2by3UW9qicPIE3p8qBCTKWRcWyyNi5bO4rB6K9ZreHBevHgXA/exec";
+  
+  // NOMOR WA TUJUAN PERMANEN
+  const TARGET_WA_PHONE = "6287867351787";
 
   document.addEventListener("DOMContentLoaded", function() {
     loadAlterasiData();
@@ -236,7 +233,6 @@
     const namaCust = document.getElementById('nama').value;
     const noHpCust = document.getElementById('noHp').value;
     const remarks = document.getElementById('remarks').value;
-    let waTujuan = document.getElementById('waTujuan').value.trim();
 
     const payload = {
       formType: "alterasi_new",
@@ -262,15 +258,9 @@
         `_Mohon segera diproses. Terima kasih!_`;
 
       const encodedText = encodeURIComponent(textWA);
-
-      if (waTujuan) {
-        if (waTujuan.startsWith('0')) {
-          waTujuan = '62' + waTujuan.substring(1);
-        }
-        window.open(`https://wa.me/${waTujuan}?text=${encodedText}`, '_blank');
-      } else {
-        window.open(`https://api.whatsapp.com/send?text=${encodedText}`, '_blank');
-      }
+      
+      // Membuka Direct Chat WhatsApp ke 6287867351787
+      window.open(`https://wa.me/${TARGET_WA_PHONE}?text=${encodedText}`, '_blank');
 
       document.getElementById('alterasiForm').reset();
       loadAlterasiData();
@@ -281,7 +271,7 @@
     })
     .finally(function() {
       btn.disabled = false;
-      btn.innerText = "Kirim Alterasi & Notif WA";
+      btn.innerText = "Kirim Alterasi & Direct WA";
     });
   });
 </script>
