@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rekapan Briefing Harian</title>
+  <title>Rekap Briefing 2002 SMT</title>
   
   <!-- Import Font Gratis Open-Source (Plus Jakarta Sans) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -79,7 +79,7 @@
 <body>
 
 <div class="card">
-  <h2>Rekap Briefing SMT 2002</h2>
+  <h2>Form Rekapan Briefing</h2>
   <form id="briefingForm">
     
     <!-- INFO UTAMA -->
@@ -141,6 +141,11 @@
     </div>
 
     <div class="form-group">
+      <label for="insightWAB">Insight WAB (Web / WhatsApp Store)</label>
+      <textarea id="insightWAB" rows="2" placeholder="Catatan/update pesanan online WAB..."></textarea>
+    </div>
+
+    <div class="form-group">
       <label for="insightVM">Insight VM (Visual Merchandising)</label>
       <textarea id="insightVM" rows="2" placeholder="Catatan/update display & VM..."></textarea>
     </div>
@@ -152,7 +157,7 @@
 
     <div class="form-group">
       <label for="insightSH">Insight SH (Store Head)</label>
-      <textarea id="insightSH" rows="2" placeholder="Arahan / keputusaan Store Head..."></textarea>
+      <textarea id="insightSH" rows="2" placeholder="Arahan / keputusan Store Head..."></textarea>
     </div>
 
     <!-- ACTION PLAN -->
@@ -201,7 +206,7 @@
 
 <script>
   // URL WEB APP GOOGLE APPS SCRIPT
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzFbblTVFfzPholKK2Udn3rJWCBkwn-KhWKa86t7Wsk_JZ9x5trpZamaEVaCm3U8GGSEw/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxxcdOa1TFs73iSs_oPbYayCLtfydz1hSoY__3wGn-QCYC3UEyJ-zSSoJKIwTqfig_amQ/exec";
 
   // Set tanggal default ke hari ini
   document.getElementById('tanggal').valueAsDate = new Date();
@@ -233,10 +238,11 @@
     const status = document.getElementById('status');
     
     let selectedActionPlans = Array.from(actionPlanSelect.selectedOptions).map(opt => opt.value);
+    let customText = "";
     if (selectedActionPlans.includes('Lainnya')) {
       selectedActionPlans = selectedActionPlans.filter(item => item !== 'Lainnya');
-      const customVal = customActionPlanInput.value.trim();
-      if (customVal) selectedActionPlans.push(customVal);
+      customText = customActionPlanInput.value.trim();
+      if (customText) selectedActionPlans.push(customText);
     }
 
     const payload = {
@@ -250,10 +256,12 @@
       insightAreaT: document.getElementById('insightAreaT').value,
       insightKasir: document.getElementById('insightKasir').value,
       insightGudang: document.getElementById('insightGudang').value,
+      insightWAB: document.getElementById('insightWAB').value,
       insightVM: document.getElementById('insightVM').value,
       insightLeader: document.getElementById('insightLeader').value,
       insightSH: document.getElementById('insightSH').value,
-      actionPlan: selectedActionPlans.join(", ")
+      actionPlan: selectedActionPlans.join(", "),
+      customActionPlan: customText
     };
 
     btn.disabled = true;
@@ -333,6 +341,7 @@
               ${item.insightAreaT ? `<div>• <strong>Area T:</strong> ${item.insightAreaT}</div>` : ''}
               ${item.insightKasir ? `<div>• <strong>Kasir:</strong> ${item.insightKasir}</div>` : ''}
               ${item.insightGudang ? `<div>• <strong>Gudang:</strong> ${item.insightGudang}</div>` : ''}
+              ${item.insightWAB ? `<div>• <strong>WAB:</strong> ${item.insightWAB}</div>` : ''}
               ${item.insightVM ? `<div>• <strong>VM:</strong> ${item.insightVM}</div>` : ''}
               ${item.insightLeader ? `<div>• <strong>Leader:</strong> ${item.insightLeader}</div>` : ''}
               ${item.insightSH ? `<div>• <strong>Store Head:</strong> ${item.insightSH}</div>` : ''}
