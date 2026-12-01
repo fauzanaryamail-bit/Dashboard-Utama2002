@@ -3,92 +3,159 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Interactive Alteration Tracker</title>
+  <title>Alteration Tracker Toko</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; max-width: 650px; margin: 20px auto; padding: 0 15px; background: #f4f6f8; color: #333; }
-    .card { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    body { 
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+      max-width: 650px; 
+      margin: 20px auto; 
+      padding: 0 15px; 
+      background-color: #f4f6f8; 
+      color: #333; 
+    }
+    .card { background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
     h2, h3 { margin-top: 0; color: #2c3e50; text-align: center; }
-    .btn-back { display: inline-block; margin-bottom: 15px; color: #007bff; text-decoration: none; font-weight: 600; }
-    .form-group { margin-bottom: 12px; }
-    label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 13px; }
-    input, textarea { width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; font-family: inherit; }
-    .btn-submit { width: 100%; padding: 10px; background: #27ae60; color: white; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 15px; }
+    .form-group { margin-bottom: 15px; }
+    label { display: block; font-weight: 600; margin-bottom: 5px; color: #444; font-size: 14px; }
+    input, textarea { 
+      width: 100%; 
+      padding: 10px; 
+      border: 1px solid #ccc; 
+      border-radius: 6px; 
+      box-sizing: border-box; 
+      font-size: 14px; 
+      font-family: inherit;
+    }
+    textarea { height: 70px; resize: vertical; }
+    .btn-back { display: inline-block; margin-bottom: 15px; color: #007bff; text-decoration: none; font-weight: 600; font-size: 14px; }
+    .btn-back:hover { text-decoration: underline; }
     
-    /* Tabs & List Styling */
-    .nav-tabs { display: flex; gap: 10px; margin-bottom: 15px; }
-    .tab-btn { flex: 1; padding: 10px; background: #e0e0e0; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-family: inherit; }
-    .tab-btn.active { background: #007bff; color: #fff; }
-    
-    .alt-item { background: #fafafa; border-left: 4px solid #f39c12; padding: 12px; border-radius: 6px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-    .alt-item.done { border-left-color: #27ae60; background: #f0fff4; }
-    .alt-info strong { display: block; font-size: 15px; color: #2c3e50; }
-    .alt-info small { color: #666; font-size: 12px; }
-    .btn-done { background: #27ae60; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 12px; font-family: inherit; }
+    button[type="submit"] { 
+      width: 100%; 
+      padding: 12px; 
+      background-color: #8e44ad; 
+      color: white; 
+      border: none; 
+      border-radius: 6px; 
+      font-size: 16px; 
+      font-weight: 700; 
+      cursor: pointer; 
+      font-family: inherit;
+      margin-top: 10px;
+    }
+    button:disabled { background-color: #c59cd6; }
+    #status { margin-top: 15px; text-align: center; font-weight: 600; }
+
+    /* Ringkasan Cards */
+    .summary-box { display: flex; gap: 10px; margin-bottom: 20px; }
+    .sum-card { flex: 1; padding: 15px; border-radius: 8px; text-align: center; color: white; font-weight: 700; }
+    .bg-pending { background-color: #e67e22; }
+    .bg-selesai { background-color: #27ae60; }
+    .sum-card span { display: block; font-size: 22px; margin-top: 5px; }
+
+    /* List Items */
+    .alt-item { 
+      background: #fdfefe; 
+      border: 1px solid #e2e8f0; 
+      border-left: 5px solid #e67e22; 
+      padding: 15px; 
+      border-radius: 8px; 
+      margin-bottom: 12px;
+    }
+    .alt-item.done { border-left-color: #27ae60; background: #f4fbf7; }
+    .alt-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .alt-title { font-weight: 700; font-size: 16px; color: #2c3e50; }
+    .badge { padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; color: white; }
+    .badge-pending { background: #e67e22; }
+    .badge-selesai { background: #27ae60; }
+    .alt-detail { font-size: 13px; color: #555; margin-bottom: 8px; }
+    .btn-done { 
+      background: #27ae60; 
+      color: white; 
+      border: none; 
+      padding: 6px 12px; 
+      border-radius: 4px; 
+      font-weight: 600; 
+      font-size: 12px; 
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
 
 <a href="index.html" class="btn-back">← Kembali ke Hub Utama</a>
 
-<!-- FORM INPUT ALTERASI BARU -->
 <div class="card">
-  <h2>📥 Input Alterasi Baru</h2>
-  <form id="altForm">
+  <h2>✂️ Input Alterasi Baru</h2>
+  <form id="alterasiForm">
+    
     <div class="form-group">
-      <label>Nama Customer</label>
-      <input type="text" id="nama" placeholder="Nama customer" required>
+      <label for="nama">Nama Customer</label>
+      <input type="text" id="nama" placeholder="Masukkan nama customer..." required>
     </div>
+
     <div class="form-group">
-      <label>No Customer (WhatsApp)</label>
+      <label for="noHp">Nomor Telepon / WA Customer</label>
       <input type="text" id="noHp" placeholder="08xxxxxxxxxx" required>
     </div>
+
     <div class="form-group">
-      <label>Detail Alterasi / Catatan</label>
-      <textarea id="remarks" rows="2" placeholder="Contoh: Potong celana 3cm..."></textarea>
+      <label for="remarks">Detail Alterasi (Celana/Jaket/Potong/dll)</label>
+      <textarea id="remarks" placeholder="Contoh: Potong celana 3cm, jahit lipat..." required></textarea>
     </div>
-    <button type="submit" class="btn-submit" id="btnSubmit">Tambah Alterasi</button>
+
+    <div class="form-group">
+      <label for="waTujuan">Nomor WA Tujuan Notifikasi (Opsional)</label>
+      <input type="text" id="waTujuan" placeholder="Contoh: 08123456789 (Kosongkan jika mau pilih kontak/grup manual)">
+      <small style="color:#666; font-size:12px;">Masukkan nomor WA penjahit/PIC toko tujuan, atau kosongkan untuk memilih grup WA secara manual.</small>
+    </div>
+
+    <button type="submit" id="btnSubmit">Kirim Alterasi & Notif WA</button>
   </form>
+  <div id="status"></div>
 </div>
 
-<!-- REKAPAN INTERAKTIF ALTERASI -->
-<div class="card">
-  <h3>📊 Status Rekap Alterasi</h3>
-  
-  <div class="nav-tabs">
-    <button class="tab-btn active" id="tabPendingBtn" onclick="filterTab('Pending')">Menggantung (<span id="cntPending">0</span>)</button>
-    <button class="tab-btn" id="tabDoneBtn" onclick="filterTab('Selesai')">Sudah Selesai (<span id="cntDone">0</span>)</button>
+<!-- TRACKER SUMMARY -->
+<div class="summary-box">
+  <div class="sum-card bg-pending">
+    Pending / Proses
+    <span id="countPending">0</span>
   </div>
+  <div class="sum-card bg-selesai">
+    Sudah Selesai
+    <span id="countSelesai">0</span>
+  </div>
+</div>
 
-  <div id="altListContainer">
+<!-- LIST REKAPAN ALTERASI -->
+<div class="card">
+  <h3>📋 Monitoring Status Alterasi</h3>
+  <div id="alterasiList">
     <small style="text-align:center; display:block; color:#777;">Memuat data alterasi...</small>
   </div>
 </div>
 
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw_ngQIj0vkMI3gS4hyP2by3UW9qicPIE3p8qBCTKWRcWyyNi5bO4rB6K9ZreHBevHgXA/exec";
-  let alterasiData = [];
-  let activeTab = 'Pending';
 
-  document.addEventListener("DOMContentLoaded", loadAlterasi);
+  document.addEventListener("DOMContentLoaded", function() {
+    loadAlterasiData();
+  });
 
-  function loadAlterasi() {
-    fetch(`${SCRIPT_URL}?action=getAlterasi`)
-      .then(res => res.json())
-      .then(data => {
-        alterasiData = data;
-        renderList();
+  function loadAlterasiData() {
+    fetch(SCRIPT_URL + '?action=getAlterasi')
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        renderList(data);
       })
-      .catch(err => {
-        document.getElementById('altListContainer').innerHTML = '<small style="color:red;">Gagal memuat data.</small>';
+      .catch(function(err) {
+        document.getElementById('alterasiList').innerHTML = '<small style="color:red; text-align:center; display:block;">Gagal memuat data alterasi.</small>';
       });
-  }
-
-  function filterTab(tab) {
-    activeTab = tab;
-    document.getElementById('tabPendingBtn').classList.toggle('active', tab === 'Pending');
-    document.getElementById('tabDoneBtn').classList.toggle('active', tab === 'Selesai');
-    renderList();
   }
 
   function formatDateIndo(dateString) {
@@ -98,80 +165,123 @@
     const day = String(d.getDate()).padStart(2, '0');
     const month = String(d.getMonth() + 1).padStart(2, '0');
     const year = d.getFullYear();
-    return `${day}/${month}/${year}`;
+    return day + '/' + month + '/' + year;
   }
 
-  function renderList() {
-    const pendingList = alterasiData.filter(item => item.status === 'Pending');
-    const doneList = alterasiData.filter(item => item.status === 'Selesai');
-
-    document.getElementById('cntPending').innerText = pendingList.length;
-    document.getElementById('cntDone').innerText = doneList.length;
-
-    const currentList = activeTab === 'Pending' ? pendingList : doneList;
-    const container = document.getElementById('altListContainer');
-
-    if (currentList.length === 0) {
-      container.innerHTML = `<small style="color:#888; text-align:center; display:block;">Tidak ada data alterasi ${activeTab.toLowerCase()}.</small>`;
+  function renderList(data) {
+    const listContainer = document.getElementById('alterasiList');
+    if (!data || data.length === 0) {
+      listContainer.innerHTML = '<small style="color:#888; text-align:center; display:block;">Belum ada data alterasi.</small>';
+      document.getElementById('countPending').innerText = "0";
+      document.getElementById('countSelesai').innerText = "0";
       return;
     }
 
-    container.innerHTML = currentList.map(item => {
-      let tglStr = item.tanggal ? formatDateIndo(item.tanggal) : '-';
+    let pendingCount = 0;
+    let selesaiCount = 0;
 
-      return `
-        <div class="alt-item ${item.status === 'Selesai' ? 'done' : ''}">
-          <div class="alt-info">
-            <strong>${item.nama} (${item.noHp})</strong>
-            <small style="color: #007bff; font-weight: 600;">📅 Tgl Input: ${tglStr}</small><br>
-            <small>Detail: ${item.remarks}</small>
-          </div>
-          ${item.status === 'Pending' ? 
-            `<button class="btn-done" onclick="markDone(${item.rowId})">✓ Tandai Selesai</button>` : 
-            `<span style="color:#27ae60; font-weight:bold; font-size:12px;">Selesai</span>`
-          }
-        </div>
-      `;
+    const dataReverse = data.slice().reverse();
+
+    listContainer.innerHTML = dataReverse.map(function(item) {
+      const isDone = item.status === "Selesai";
+      if (isDone) selesaiCount++; else pendingCount++;
+
+      return '<div class="alt-item ' + (isDone ? 'done' : '') + '">' +
+        '<div class="alt-header">' +
+          '<div class="alt-title">' + item.nama + ' <small style="font-weight:normal; color:#777;">(' + item.noHp + ')</small></div>' +
+          '<span class="badge ' + (isDone ? 'badge-selesai' : 'badge-pending') + '">' + item.status + '</span>' +
+        '</div>' +
+        '<div class="alt-detail">📝 ' + item.remarks + '</div>' +
+        '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+          '<small style="color:#888;">📅 Input: ' + formatDateIndo(item.tanggal) + ' (' + item.id + ')</small>' +
+          (!isDone ? '<button class="btn-done" onclick="updateStatus(' + item.rowId + ')">✓ Tandai Selesai</button>' : '') +
+        '</div>' +
+      '</div>';
     }).join('');
+
+    document.getElementById('countPending').innerText = pendingCount;
+    document.getElementById('countSelesai').innerText = selesaiCount;
   }
 
-  function markDone(rowId) {
+  function updateStatus(rowId) {
     if (!confirm("Tandai alterasi ini sudah selesai?")) return;
 
-    fetch(SCRIPT_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ formType: "alterasi_update", rowId: rowId })
-    }).then(() => {
-      const item = alterasiData.find(d => d.rowId === rowId);
-      if (item) item.status = 'Selesai';
-      renderList();
-    });
-  }
-
-  document.getElementById('altForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    const btn = document.getElementById('btnSubmit');
-    btn.disabled = true;
-
     const payload = {
-      formType: "alterasi_new",
-      nama: document.getElementById('nama').value,
-      noHp: document.getElementById('noHp').value,
-      remarks: document.getElementById('remarks').value
+      formType: "alterasi_update",
+      rowId: rowId
     };
 
     fetch(SCRIPT_URL, {
       method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
-    }).then(() => {
-      alert("Alterasi berhasil ditambahkan!");
-      document.getElementById('altForm').reset();
+    })
+    .then(function() {
+      loadAlterasiData();
+    })
+    .catch(function(err) {
+      alert("Gagal memperbarui status.");
+    });
+  }
+
+  document.getElementById('alterasiForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btnSubmit');
+    const status = document.getElementById('status');
+
+    btn.disabled = true;
+    btn.innerText = "Mengirim...";
+    status.innerText = "";
+
+    const namaCust = document.getElementById('nama').value;
+    const noHpCust = document.getElementById('noHp').value;
+    const remarks = document.getElementById('remarks').value;
+    let waTujuan = document.getElementById('waTujuan').value.trim();
+
+    const payload = {
+      formType: "alterasi_new",
+      nama: namaCust,
+      noHp: noHpCust,
+      remarks: remarks
+    };
+
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    })
+    .then(function() {
+      status.style.color = "green";
+      status.innerText = "✓ Data Alterasi Disimpan! Membuka WhatsApp...";
+
+      let textWA = `✂️ *NOTIFIKASI ALTERASI BARU - EIGER SUMATERA*\n\n` +
+        `👤 *Nama Customer:* ${namaCust}\n` +
+        `📞 *No Customer:* ${noHpCust}\n` +
+        `📝 *Detail Alterasi:* ${remarks}\n` +
+        `📌 *Status:* Pending / Dalam Proses\n\n` +
+        `_Mohon segera diproses. Terima kasih!_`;
+
+      const encodedText = encodeURIComponent(textWA);
+
+      if (waTujuan) {
+        if (waTujuan.startsWith('0')) {
+          waTujuan = '62' + waTujuan.substring(1);
+        }
+        window.open(`https://wa.me/${waTujuan}?text=${encodedText}`, '_blank');
+      } else {
+        window.open(`https://api.whatsapp.com/send?text=${encodedText}`, '_blank');
+      }
+
+      document.getElementById('alterasiForm').reset();
+      loadAlterasiData();
+    })
+    .catch(function(err) {
+      status.style.color = "red";
+      status.innerText = "X Gagal menyimpan data alterasi.";
+    })
+    .finally(function() {
       btn.disabled = false;
-      loadAlterasi();
+      btn.innerText = "Kirim Alterasi & Notif WA";
     });
   });
 </script>
