@@ -34,6 +34,27 @@
     .btn-back { display: inline-block; margin-bottom: 15px; color: #007bff; text-decoration: none; font-weight: 600; font-size: 14px; }
     .btn-back:hover { text-decoration: underline; }
 
+    /* STATISTIK HEADER CARD (3 INDIKATOR) */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: #1e293b;
+      color: white;
+      padding: 12px 8px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .stat-card.all { border-top: 4px solid #ef4444; }
+    .stat-card.month { border-top: 4px solid #f59e0b; }
+    .stat-card.qty { border-top: 4px solid #3b82f6; }
+    
+    .stat-val { font-size: 20px; font-weight: 700; margin-top: 2px; }
+    .stat-lbl { font-size: 11px; color: #cbd5e1; font-weight: 500; }
+
     button[type="submit"] { 
       width: 100%; 
       padding: 12px; 
@@ -71,6 +92,22 @@
 <body>
 
 <a href="index.html" class="btn-back">← Kembali ke Hub Utama</a>
+
+<!-- STATISTIK REKAP LOST SALES (3 INDIKATOR) -->
+<div class="stat-grid">
+  <div class="stat-card all">
+    <div class="stat-lbl">Keseluruhan</div>
+    <div class="stat-val" id="statAll" style="color: #f87171;">0</div>
+  </div>
+  <div class="stat-card month">
+    <div class="stat-lbl">Bulan Ini</div>
+    <div class="stat-val" id="statMonth" style="color: #fbbf24;">0</div>
+  </div>
+  <div class="stat-card qty">
+    <div class="stat-lbl">Total Qty Lost</div>
+    <div class="stat-val" id="statQty" style="color: #60a5fa;">0 Pcs</div>
+  </div>
+</div>
 
 <div class="card">
   <h2>📉 Input Lost Sales Toko</h2>
@@ -110,7 +147,7 @@
 </div>
 
 <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwQdyuW-x207ZI9azACJ1Z6SbwuKP3BkZ9RjALhJjCvW7khZaCL5ERHh9ydXAOMVjoMoQ/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzVXuSE3lGeCJ9_2cl7VC9S9uHAbh9_eGRBPNB2IkBGXe-MbpguIX4Nc4fy20sd2ynW6w/exec";
   let masterArticles = {};
 
   document.addEventListener("DOMContentLoaded", function() {
@@ -173,22 +210,32 @@
   function loadLostSales() {
     fetch(SCRIPT_URL + '?action=getLostSales')
       .then(function(res) { return res.json(); })
-      .then(function(data) {
-        renderRekap(data);
+      .then(function(resData) {
+        // Update Statistik Header
+        document.getElementById('statAll').innerText = (resData.totalKeseluruhan || 0);
+        document.getElementById('statMonth').innerText = (resData.totalBulanIni || 0);
+        document.getElementById('statQty').innerText = (resData.totalQty || 0) + " Pcs";
+
+        renderRekap(resData.list);
       })
       .catch(function(err) {
+        document.getElementById('statAll').innerText = "-";
+        document.getElementById('statMonth').innerText = "-";
+        document.getElementById('statQty').innerText = "-";
         document.getElementById('rekapContainer').innerHTML = '<small style="color:red; text-align:center; display:block;">Gagal memuat data rekapan.</small>';
       });
   }
 
-  function formatDateIndo(dateString) {
-    if (!dateString) return '-';
-    const d = new Date(dateString);
-    if (isNaN(d.getTime())) return String(dateString).substring(0, 10);
-    const day = String(d.getDate()).padStart(2, '0');
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const year = d.getFullYear();
-    return day + '/' + month + '/' + year;
+  function formatDateIndo(dateStr) {
+    if (!dateStr || dateStr === '-') return '-';
+    if (String(dateStr).includes('T')) {
+      dateStr = String(dateStr).split('T')[0];
+    }
+    const parts = String(dateStr).split('-');
+    if (parts.length === 3) {
+      return parts[2] + '/' + parts[1] + '/' + parts[0];
+    }
+    return dateStr;
   }
 
   function renderRekap(data) {
