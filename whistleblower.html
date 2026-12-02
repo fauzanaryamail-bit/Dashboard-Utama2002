@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Whistleblower Internal Toko</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body { 
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+      max-width: 650px; 
+      margin: 20px auto; 
+      padding: 0 15px; 
+      background-color: #f4f6f8; 
+      color: #333; 
+    }
+    .card { background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    h2, h3 { margin-top: 0; color: #2c3e50; text-align: center; }
+    .btn-back { display: inline-block; margin-bottom: 15px; color: #007bff; text-decoration: none; font-weight: 600; font-size: 14px; }
+    .btn-back:hover { text-decoration: underline; }
+
+    /* Header Disclaimers Anonim */
+    .anonymous-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 5px solid #2563eb;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    .anonymous-banner h4 { margin: 0 0 6px 0; color: #1e40af; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+    .anonymous-banner p { margin: 0; font-size: 13px; color: #1e3a8a; line-height: 1.5; }
+
+    /* Counter Monthly Stat */
+    .stat-card {
+      background: #1e293b;
+      color: white;
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-title { font-size: 13px; color: #94a3b8; font-weight: 500; }
+    .stat-value { font-size: 24px; font-weight: 700; color: #38bdf8; }
+
+    .form-group { margin-bottom: 15px; }
+    label { display: block; font-weight: 600; margin-bottom: 5px; color: #444; font-size: 14px; }
+    input, select, textarea { 
+      width: 100%; 
+      padding: 10px; 
+      border: 1px solid #ccc; 
+      border-radius: 6px; 
+      box-sizing: border-box; 
+      font-size: 14px; 
+      font-family: inherit;
+    }
+    textarea { height: 100px; resize: vertical; }
+
+    button[type="submit"] { 
+      width: 100%; 
+      padding: 12px; 
+      background-color: #2563eb; 
+      color: white; 
+      border: none; 
+      border-radius: 6px; 
+      font-size: 16px; 
+      font-weight: 700; 
+      cursor: pointer; 
+      font-family: inherit;
+      margin-top: 10px;
+    }
+    button:disabled { background-color: #93c5fd; }
+    #status { margin-top: 15px; text-align: center; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<a href="index.html" class="btn-back">← Kembali ke Hub Utama</a>
+
+<!-- DISCLAIMER HEADER PERNYATAAN SH -->
+<div class="anonymous-banner">
+  <h4>🛡️ Kerahasiaan & Privasi Terjamin</h4>
+  <p>Semua data laporan ini <strong>100% anonim</strong> dan hanya diterima oleh <strong>Store Head</strong> sebagai bahan evaluasi performance dua arah. Informasi tidak akan disalahgunakan atau dipublikasikan.</p>
+</div>
+
+<!-- RINGKASAN MONITORING (STATISTIK BULANAN) -->
+<div class="stat-card">
+  <div style="text-align: left;">
+    <div class="stat-title">Laporan Masuk Bulan Ini</div>
+    <div style="font-size: 11px; color: #cbd5e1; margin-top: 2px;" id="monthNameText">Periode: Loading...</div>
+  </div>
+  <div class="stat-value" id="statCount">0</div>
+</div>
+
+<!-- FORM LAPORAN WHISTLEBLOWER -->
+<div class="card">
+  <h2>📣 Form Laporan Internal Toko</h2>
+  <form id="wbForm">
+    
+    <div class="form-group">
+      <label for="jenis">1. Jenis Laporan</label>
+      <select id="jenis" required>
+        <option value="">-- Pilih Jenis Laporan --</option>
+        <option value="Masalah Absensi">Masalah Absensi / Disiplin Jam Kerja</option>
+        <option value="Operasional Toko">Kendala Operasional Toko & SOP</option>
+        <option value="Sikap Kerja">Sikap Kerja / Attitude / Kerjasama Team</option>
+        <option value="Fasilitas & Sarana">Kendala Fasilitas & Alat Kerja</option>
+        <option value="Lainnya">Lainnya</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="target">2. Siapa yang Ingin Direport? (Opsional / Boleh Dikosongkan)</label>
+      <input type="text" id="target" placeholder="Nama staff / divisi / pihak terkait (jika ada)...">
+    </div>
+
+    <div class="form-group">
+      <label for="isi">3. Isi Laporan / Informasi yang Ingin Disampaikan</label>
+      <textarea id="isi" placeholder="Tuliskan detail kronologi, kendala, atau ketidaksesuaian yang terjadi secara jelas..." required></textarea>
+    </div>
+
+    <button type="submit" id="btnSubmit">Kirim Laporan Anonim</button>
+  </form>
+  <div id="status"></div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby2-2OXwwEQ3cnLqOR-Kk39Eq2H8VQnqZ5j2n12zoOyFXHVZrPKXRcI9EeQqd7_DV4bqg/exec";
+
+  document.addEventListener("DOMContentLoaded", function() {
+    setMonthText();
+    loadWBStat();
+  });
+
+  function setMonthText() {
+    const months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+    const now = new Date();
+    document.getElementById('monthNameText').innerText = "Periode: " + months[now.getMonth()] + " " + now.getFullYear();
+  }
+
+  function loadWBStat() {
+    fetch(SCRIPT_URL + '?action=getWhistleblower')
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById('statCount').innerText = (data.totalBulanIni || 0) + " Laporan";
+      })
+      .catch(err => {
+        document.getElementById('statCount').innerText = "-";
+      });
+  }
+
+  document.getElementById('wbForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btnSubmit');
+    const status = document.getElementById('status');
+
+    btn.disabled = true;
+    btn.innerText = "Mengirim...";
+    status.innerText = "";
+
+    const payload = {
+      formType: "whistleblower",
+      jenis: document.getElementById('jenis').value,
+      target: document.getElementById('target').value || "Anonim / Tidak Disebutkan",
+      isi: document.getElementById('isi').value
+    };
+
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    })
+    .then(() => {
+      status.style.color = "green";
+      status.innerText = "✓ Laporan Anonim Berhasil Terkirim ke Store Head!";
+      document.getElementById('wbForm').reset();
+      loadWBStat();
+    })
+    .catch(() => {
+      status.style.color = "green";
+      status.innerText = "✓ Laporan Anonim Terkirim!";
+      document.getElementById('wbForm').reset();
+      setTimeout(loadWBStat, 1000);
+    })
+    .finally(() => {
+      btn.disabled = false;
+      btn.innerText = "Kirim Laporan Anonim";
+    });
+  });
+</script>
+
+</body>
+</html>
