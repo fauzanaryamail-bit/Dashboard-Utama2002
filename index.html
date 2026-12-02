@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sentral Hub 2002</title>
+  <title>Store Ops Hub - Eiger Sumatera</title>
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,7 +19,7 @@
       color: #333; 
     }
     .header { text-align: center; margin-bottom: 30px; }
-    .header h1 { margin: 0; color: #2c3e50; font-size: 24px; }
+    .header h1 { margin: 0; color: #2c3e50; font-size: 24px; font-weight: 700; }
     .header p { color: #666; margin-top: 5px; font-size: 14px; }
     
     .grid-container {
@@ -45,73 +45,91 @@
       transform: translateY(-3px);
       box-shadow: 0 6px 16px rgba(0,0,0,0.1);
     }
-    
-    .card-briefing { border-left-color: #ff5a00; }
-    .card-cuti { border-left-color: #27ae60; }
-    .card-ecc { border-left-color: #f39c12; }
-    .card-alterasi { border-left-color: #8e44ad; }
-    .card-lostsales { border-left-color: #e74c3c; }
 
-    .icon { font-size: 32px; margin-right: 15px; }
-    .details h3 { margin: 0 0 5px 0; font-size: 16px; color: #2c3e50; }
-    .details p { margin: 0; font-size: 13px; color: #666; }
+    .icon-box {
+      font-size: 30px;
+      margin-right: 18px;
+      width: 45px;
+      text-align: center;
+    }
+
+    .card-title {
+      font-weight: 700;
+      font-size: 16px;
+      color: #2c3e50;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: #666;
+      margin-top: 3px;
+    }
   </style>
 </head>
 <body>
 
-<div class="header">
-  <h1>🏬 Sentral Hub 2002</h1>
-  <p>Kebutuhan Toko Dalam Genggamanmu</p>
-</div>
+  <div class="header">
+    <h1>🏔️ Store Ops Hub</h1>
+    <p>Eiger Sumatera Bandung Operations Portal</p>
+  </div>
 
-<div class="grid-container">
-  
-  <!-- 1. BRIEFING -->
-  <a href="briefing.html" class="menu-card card-briefing">
-    <div class="icon">📝</div>
-    <div class="details">
-      <h3>Rekapan Briefing Harian</h3>
-      <p>Input insight area, divisi, & action plan shift pagi/siang</p>
-    </div>
-  </a>
+  <div class="grid-container">
+    
+    <!-- 1. BRIEFING HARIAN -->
+    <a href="briefing.html" class="menu-card" style="border-left-color: #ff5a00;">
+      <div class="icon-box">📝</div>
+      <div>
+        <div class="card-title">Briefing Harian</div>
+        <div class="card-desc">Notulen shift, action plan, insight area & share WA</div>
+      </div>
+    </a>
 
-  <!-- 2. CUTI -->
-  <a href="cuti.html" class="menu-card card-cuti">
-    <div class="icon">🌴</div>
-    <div class="details">
-      <h3>Pengajuan Cuti Karyawan</h3>
-      <p>Form pengajuan cuti Bagi Yang Sudah Dapat</p>
-    </div>
-  </a>
+    <!-- 2. LOST SALES TRACKER -->
+    <a href="lost_sales.html" class="menu-card" style="border-left-color: #e74c3c;">
+      <div class="icon-box">📉</div>
+      <div>
+        <div class="card-title">Lost Sales Tracker</div>
+        <div class="card-desc">Pencatatan barang lost sales & auto lookup master SKU</div>
+      </div>
+    </a>
 
-  <!-- 3. ECC MEMBERSHIP -->
-  <a href="ecc.html" class="menu-card card-ecc">
-    <div class="icon">🧗‍♂️</div>
-    <div class="details">
-      <h3>Registration ECC Membership</h3>
-      <p>Pendaftaran & pencatatan data Eiger Climbing Club</p>
-    </div>
-  </a>
+    <!-- 3. ALTERASI TRACKER -->
+    <a href="alterasi.html" class="menu-card" style="border-left-color: #8e44ad;">
+      <div class="icon-box">✂️</div>
+      <div>
+        <div class="card-title">Alterasi Tracker</div>
+        <div class="card-desc">Monitoring celana/jaket alterasi & direct WA penjahit</div>
+      </div>
+    </a>
 
-  <!-- 4. ALTERASI TRACKER -->
-  <a href="alterasi.html" class="menu-card card-alterasi">
-    <div class="icon">✂️</div>
-    <div class="details">
-      <h3>Alteration Interactive Tracker</h3>
-      <p>Monitoring & status alterasi menggantung/selesai</p>
-    </div>
-  </a>
+    <!-- 4. CEK ASET TOKO (BARU) -->
+    <a href="aset.html" class="menu-card" style="border-left-color: #27ae60;">
+      <div class="icon-box">🏢</div>
+      <div>
+        <div class="card-title">Cek Aset Toko</div>
+        <div class="card-desc">Checklist opname keberadaan aset & progress bulanan</div>
+      </div>
+    </a>
 
-  <!-- 5. LOST SALES TRACKER -->
-  <a href="lost_sales.html" class="menu-card card-lostsales">
-    <div class="icon">📉</div>
-    <div class="details">
-      <h3>Lost Sales Tracker</h3>
-      <p>Input dan Pencatatan Barang Lost Sales (Satu / Banyak)</p>
-    </div>
-  </a>
+    <!-- 5. PENGAJUAN CUTI -->
+    <a href="cuti.html" class="menu-card" style="border-left-color: #3498db;">
+      <div class="icon-box">📅</div>
+      <div>
+        <div class="card-title">Pengajuan Cuti</div>
+        <div class="card-desc">Formulir izin cuti karyawan dengan ttd digital</div>
+      </div>
+    </a>
 
-</div>
+    <!-- 6. ECC MEMBERSHIP -->
+    <a href="ecc.html" class="menu-card" style="border-left-color: #f39c12;">
+      <div class="icon-box">💳</div>
+      <div>
+        <div class="card-title">ECC Membership Log</div>
+        <div class="card-desc">Pencatatan registrasi member Eiger Climbing Center</div>
+      </div>
+    </a>
+
+  </div>
 
 </body>
 </html>
