@@ -76,7 +76,6 @@
     .briefing-action { background: #fff5f0; padding: 8px 12px; border-radius: 6px; margin-top: 8px; font-weight: 600; color: #d35400; font-size: 13px; }
     .briefing-materi { background: #eef9ff; padding: 8px 12px; border-radius: 6px; margin-top: 8px; font-weight: 500; color: #2980b9; font-size: 13px; }
     
-    /* Insight Breakdown */
     .insight-box {
       margin-top: 10px;
       background: #fafafa;
@@ -136,6 +135,7 @@
     <div class="form-group"><label for="insightGudang">Gudang</label><input type="text" id="insightGudang" placeholder="Insight Gudang"></div>
     <div class="form-group"><label for="insightWAB">WAB</label><input type="text" id="insightWAB" placeholder="Insight WAB"></div>
     <div class="form-group"><label for="insightVM">VM</label><input type="text" id="insightVM" placeholder="Insight VM"></div>
+    <div class="form-group"><label for="insightAdmin">Admin Toko</label><input type="text" id="insightAdmin" placeholder="Insight Admin Toko"></div>
     <div class="form-group"><label for="insightLeader">Leader</label><input type="text" id="insightLeader" placeholder="Insight Leader"></div>
     <div class="form-group"><label for="insightSH">Store Head</label><input type="text" id="insightSH" placeholder="Insight Store Head"></div>
     <div class="form-group"><label for="insightBM">BM / Manajemen</label><input type="text" id="insightBM" placeholder="Insight BM"></div>
@@ -189,7 +189,7 @@
 </div>
 
 <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwQdyuW-x207ZI9azACJ1Z6SbwuKP3BkZ9RjALhJjCvW7khZaCL5ERHh9ydXAOMVjoMoQ/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxUwms_8AJzfzWIn7oL4XK6A04f0yf0wuVE_V90kDXNSE0H_6D9xn7ik4vXti6uMHI45A/exec";
 
   document.addEventListener("DOMContentLoaded", function() {
     const today = new Date().toISOString().split('T')[0];
@@ -251,7 +251,6 @@
         '<div class="briefing-action">🎯 Action Plan: ' + (item.actionPlan || '-') + '</div>' +
         (item.materiJenis && item.materiJenis !== '-' ? '<div class="briefing-materi">📚 Refreshment (' + item.materiJenis + '): ' + item.materiDetail + '</div>' : '') +
         
-        // REKAP INSIGHT AREA & DIVISI
         '<div class="insight-box">' +
           '<strong>💡 Rekap Insight:</strong>' +
           '<div class="insight-grid">' +
@@ -263,8 +262,10 @@
             '<div>• Gudang: ' + (item.gudang || '-') + '</div>' +
             '<div>• WAB: ' + (item.wab || '-') + '</div>' +
             '<div>• VM: ' + (item.vm || '-') + '</div>' +
+            '<div>• Admin: ' + (item.admin || '-') + '</div>' +
             '<div>• Leader: ' + (item.leader || '-') + '</div>' +
             '<div>• SH: ' + (item.sh || '-') + '</div>' +
+            '<div>• BM: ' + (item.bm || '-') + '</div>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -293,6 +294,7 @@
     const gudang = document.getElementById('insightGudang').value || "-";
     const wab = document.getElementById('insightWAB').value || "-";
     const vm = document.getElementById('insightVM').value || "-";
+    const admin = document.getElementById('insightAdmin').value || "-";
     const leader = document.getElementById('insightLeader').value || "-";
     const sh = document.getElementById('insightSH').value || "-";
     const bm = document.getElementById('insightBM').value || "-";
@@ -309,7 +311,7 @@
       tanggal: tgl, shift: shift, notulen: notulen, peserta: peserta,
       insightAreaA: areaA, insightAreaB: areaB, insightAreaC: areaC, insightAreaT: areaT,
       insightKasir: kasir, insightGudang: gudang, insightWAB: wab, insightVM: vm,
-      insightLeader: leader, insightSH: sh, insightBM: bm, 
+      insightAdmin: admin, insightLeader: leader, insightSH: sh, insightBM: bm, 
       actionPlan: finalActionPlan,
       customActionPlan: customActionVal,
       materiJenis: materiJenis,
@@ -337,6 +339,7 @@
         `• *Gudang:* ${gudang}\n` +
         `• *WAB:* ${wab}\n` +
         `• *VM:* ${vm}\n` +
+        `• *Admin Toko:* ${admin}\n` +
         `• *Leader:* ${leader}\n` +
         `• *Store Head:* ${sh}\n` +
         `• *BM/Manajemen:* ${bm}\n\n` +
@@ -346,7 +349,7 @@
         textWA += `\n📚 *REFRESHMENT MATERI (${materiJenis}):*\n${materiDetail}\n`;
       }
 
-      textWA += `\n_Semoga Achieve Bulan Ini! 🧗‍♂️_`;
+      textWA += `\n_Semangat bertugas team! 🧗‍♂️_`;
 
       const encodedText = encodeURIComponent(textWA);
       window.open(`https://api.whatsapp.com/send?text=${encodedText}`, '_blank');
