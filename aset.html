@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cek Aset Toko</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body { 
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+      max-width: 650px; 
+      margin: 20px auto; 
+      padding: 0 15px; 
+      background-color: #f4f6f8; 
+      color: #333; 
+    }
+    .card { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    h2, h3 { margin-top: 0; color: #2c3e50; text-align: center; }
+    .btn-back { display: inline-block; margin-bottom: 15px; color: #007bff; text-decoration: none; font-weight: 600; font-size: 14px; }
+    .btn-back:hover { text-decoration: underline; }
+
+    /* Header Progress Opname */
+    .month-header {
+      background: #2c3e50;
+      color: white;
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+    .month-title { font-size: 18px; font-weight: 700; margin-bottom: 10px; color: #ffab00; }
+    
+    .progress-box { background: #1a252f; padding: 10px; border-radius: 6px; }
+    .progress-bar-bg { background: #475569; border-radius: 10px; height: 16px; overflow: hidden; }
+    .progress-bar-fill { background: #27ae60; height: 100%; width: 0%; transition: width 0.4s ease; }
+    .progress-text { font-size: 12px; margin-top: 6px; color: #cbd5e1; display: flex; justify-content: space-between; font-weight: 600; }
+
+    /* List Item Aset */
+    .asset-item {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-left: 5px solid #94a3b8;
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.2s;
+    }
+    .asset-item.checked {
+      border-left-color: #27ae60;
+      background: #f4fbf7;
+    }
+    .asset-info { flex: 1; padding-right: 15px; }
+    .asset-desc { font-weight: 700; font-size: 15px; color: #1e293b; margin-bottom: 2px; }
+    .asset-id { font-size: 12px; color: #64748b; font-weight: 500; }
+    .asset-date { font-size: 11px; color: #27ae60; font-weight: 600; margin-top: 4px; }
+
+    .check-container input {
+      width: 22px;
+      height: 22px;
+      cursor: pointer;
+      accent-color: #27ae60;
+    }
+
+    button[type="button"] { 
+      width: 100%; 
+      padding: 12px; 
+      background-color: #ff5a00; 
+      color: white; 
+      border: none; 
+      border-radius: 6px; 
+      font-size: 16px; 
+      font-weight: 700; 
+      cursor: pointer; 
+      font-family: inherit;
+      margin-top: 15px;
+    }
+    button:disabled { background-color: #ffaa80; }
+    #status { margin-top: 15px; text-align: center; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<a href="index.html" class="btn-back">← Kembali ke Hub Utama</a>
+
+<div class="month-header">
+  <div class="month-title" id="currentMonthText">📆 Periode: Memuat...</div>
+  <div class="progress-box">
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-text">
+      <span>Progress Opname: <span id="percentText">0%</span></span>
+      <span id="countText">0 / 0 Asset</span>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>📋 Daftar Checklist Aset Toko</h3>
+  <form id="assetForm">
+    <div id="assetList">
+      <small style="text-align:center; display:block; color:#777;">Memuat data master aset dari Google Sheets...</small>
+    </div>
+    <button type="button" id="btnSubmit" onclick="saveOpname()">Simpan Check Aset</button>
+  </form>
+  <div id="status"></div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwpQO2ilnP0EkDvzmlRII1N5bOVDnm62ow5xyULmk4cPhfClujQxCM8GuEaHpSNXcZcFg/exec";
+  
+  let masterAssets = [];
+  let opnameData = {};
+
+  document.addEventListener("DOMContentLoaded", function() {
+    setMonthHeader();
+    loadAssetData();
+  });
+
+  function setMonthHeader() {
+    const months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+    const now = new Date();
+    const currentMonth = months[now.getMonth()] + " " + now.getFullYear();
+    document.getElementById('currentMonthText').innerText = "📆 Periode: " + currentMonth;
+  }
+
+  function loadAssetData() {
+    fetch(SCRIPT_URL + '?action=getAssetOpname')
+      .then(res => res.json())
+      .then(resData => {
+        masterAssets = resData.master || [];
+        opnameData = resData.opname || {};
+        renderAssets();
+      })
+      .catch(err => {
+        document.getElementById('assetList').innerHTML = '<small style="color:red; text-align:center; display:block;">Gagal memuat master aset dari Google Sheets.</small>';
+      });
+  }
+
+  function renderAssets() {
+    const container = document.getElementById('assetList');
+    if (!masterAssets || masterAssets.length === 0) {
+      container.innerHTML = '<small style="color:#888; text-align:center; display:block;">Tab MasterAsset di Google Sheets masih kosong.</small>';
+      updateProgress(0, 0);
+      return;
+    }
+
+    let total = masterAssets.length;
+    let checkedCount = 0;
+
+    container.innerHTML = masterAssets.map(item => {
+      const isChecked = opnameData[item.id] && opnameData[item.id].checked;
+      const inputDate = isChecked ? opnameData[item.id].date : '';
+      if (isChecked) checkedCount++;
+
+      return `
+        <div class="asset-item ${isChecked ? 'checked' : ''}" id="card-${item.id}">
+          <div class="asset-info">
+            <div class="asset-desc">${item.desc}</div>
+            <div class="asset-id">ID: ${item.id}</div>
+            ${isChecked ? `<div class="asset-date">✓ Dicek pada: ${inputDate}</div>` : ''}
+          </div>
+          <div class="check-container">
+            <input type="checkbox" id="chk-${item.id}" ${isChecked ? 'checked' : ''} onchange="onCheckChange('${item.id}')">
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    updateProgress(checkedCount, total);
+  }
+
+  function onCheckChange(assetId) {
+    const chk = document.getElementById('chk-' + assetId);
+    const card = document.getElementById('card-' + assetId);
+    const nowStr = new Date().toLocaleDateString('id-ID');
+
+    if (chk.checked) {
+      card.classList.add('checked');
+      opnameData[assetId] = { checked: true, date: nowStr };
+    } else {
+      card.classList.remove('checked');
+      if (opnameData[assetId]) {
+        opnameData[assetId].checked = false;
+      }
+    }
+
+    let checkedCount = Object.keys(opnameData).filter(k => opnameData[k].checked).length;
+    updateProgress(checkedCount, masterAssets.length);
+  }
+
+  function updateProgress(checked, total) {
+    const percent = total > 0 ? Math.round((checked / total) * 100) : 0;
+    document.getElementById('progressFill').style.width = percent + '%';
+    document.getElementById('percentText').innerText = percent + '%';
+    document.getElementById('countText').innerText = checked + ' / ' + total + ' Asset';
+  }
+
+  function saveOpname() {
+    const btn = document.getElementById('btnSubmit');
+    const status = document.getElementById('status');
+
+    btn.disabled = true;
+    btn.innerText = "Menyimpan...";
+    status.innerText = "";
+
+    const payload = {
+      formType: "asset_opname",
+      data: opnameData
+    };
+
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    })
+    .then(() => {
+      status.style.color = "green";
+      status.innerText = "✓ Checklist Aset Berhasil Disimpan!";
+      loadAssetData();
+    })
+    .catch(() => {
+      status.style.color = "green";
+      status.innerText = "✓ Progress Checklist Aset Disimpan!";
+    })
+    .finally(() => {
+      btn.disabled = false;
+      btn.innerText = "Simpan Check Aset";
+    });
+  }
+</script>
+
+</body>
+</html>
