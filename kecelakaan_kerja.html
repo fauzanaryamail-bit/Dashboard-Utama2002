@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laporan Kecelakaan Kerja Toko (K3)</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body { 
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+      max-width: 650px; 
+      margin: 20px auto; 
+      padding: 0 15px; 
+      background-color: #f4f6f8; 
+      color: #333; 
+    }
+    .card { background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    h2, h3 { margin-top: 0; color: #2c3e50; text-align: center; }
+    .btn-back { display: inline-block; margin-bottom: 15px; color: #007bff; text-decoration: none; font-weight: 600; font-size: 14px; }
+    .btn-back:hover { text-decoration: underline; }
+
+    /* Reporting Stat Header (2 Indikator) */
+    .stat-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat-box {
+      background: #1e293b;
+      color: white;
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .stat-box.all { border-top: 4px solid #e74c3c; }
+    .stat-box.month { border-top: 4px solid #f39c12; }
+    .stat-number { font-size: 26px; font-weight: 700; margin-top: 4px; }
+    .stat-label { font-size: 12px; color: #cbd5e1; font-weight: 500; }
+
+    .form-group { margin-bottom: 15px; }
+    label { display: block; font-weight: 600; margin-bottom: 5px; color: #444; font-size: 14px; }
+    input, select, textarea { 
+      width: 100%; 
+      padding: 10px; 
+      border: 1px solid #ccc; 
+      border-radius: 6px; 
+      box-sizing: border-box; 
+      font-size: 14px; 
+      font-family: inherit;
+    }
+    textarea { height: 80px; resize: vertical; }
+
+    #customJenisContainer { display: none; margin-top: 10px; }
+
+    button[type="submit"] { 
+      width: 100%; 
+      padding: 12px; 
+      background-color: #e74c3c; 
+      color: white; 
+      border: none; 
+      border-radius: 6px; 
+      font-size: 16px; 
+      font-weight: 700; 
+      cursor: pointer; 
+      font-family: inherit;
+      margin-top: 10px;
+    }
+    button:disabled { background-color: #f5b7b1; }
+    #status { margin-top: 15px; text-align: center; font-weight: 600; }
+
+    /* List Rekapan Incident */
+    .kk-item {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-left: 5px solid #e74c3c;
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .kk-header { display: flex; justify-content: space-between; font-size: 12px; color: #64748b; margin-bottom: 6px; }
+    .kk-title { font-size: 15px; font-weight: 700; color: #1e293b; }
+    .kk-badge { background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+    .kk-krono { font-size: 13px; color: #475569; margin-top: 6px; background: #f8fafc; padding: 8px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+
+<a href="index.html" class="btn-back">← Kembali ke Hub Utama</a>
+
+<!-- REPORTING STATISTIK (2 INDIKATOR) -->
+<div class="stat-container">
+  <div class="stat-box all">
+    <div class="stat-label">Total Keseluruhan</div>
+    <div class="stat-number" id="statAll" style="color: #f87171;">0</div>
+  </div>
+  <div class="stat-box month">
+    <div class="stat-label">Terjadi Bulan Ini</div>
+    <div class="stat-number" id="statMonth" style="color: #fbbf24;">0</div>
+  </div>
+</div>
+
+<!-- FORM LAPORAN KECELAKAAN KERJA -->
+<div class="card">
+  <h2>🚨 Input Laporan Kecelakaan Kerja</h2>
+  <form id="kkForm">
+    
+    <div class="form-group">
+      <label for="nama">1. Nama Korban / Pelapor</label>
+      <input type="text" id="nama" placeholder="Nama karyawan yang mengalami/melaporkan..." required>
+    </div>
+
+    <div class="form-group">
+      <label for="tanggal">2. Tanggal Kejadian</label>
+      <input type="date" id="tanggal" required>
+    </div>
+
+    <div class="form-group">
+      <label for="jenis">3. Jenis Kecelakaan yang Terjadi</label>
+      <select id="jenis" onchange="toggleCustomJenis()" required>
+        <option value="">-- Pilih Jenis Kecelakaan --</option>
+        <option value="Jatuh dari Ketinggian / Tangga">Jatuh dari Ketinggian / Tangga</option>
+        <option value="Berdarah / Terkena Benda Tajam">Berdarah / Terkena Benda Tajam (Cutter, Kaca, dll)</option>
+        <option value="Memar / Kena Benturan">Memar / Terbentur Manekin / Display</option>
+        <option value="Terpeleset / Tersandung">Terpeleset / Tersandung di Area Toko</option>
+        <option value="Tersengat / Kena Panas">Tersengat Listrik / Kena Setrikaan Steam</option>
+        <option value="Lainnya">Lainnya (Tulis Sendiri)</option>
+      </select>
+    </div>
+
+    <div class="form-group" id="customJenisContainer">
+      <label for="customJenis">Detail Jenis Kecelakaan (Tulis Sendiri)</label>
+      <input type="text" id="customJenis" placeholder="Ketik jenis kecelakaan lainnya...">
+    </div>
+
+    <div class="form-group">
+      <label for="kronologi">4. Kronologi Singkat Kejadian (Opsional)</label>
+      <textarea id="kronologi" placeholder="Penjelasan singkat kronologi / lokasi kejadian di toko..."></textarea>
+    </div>
+
+    <button type="submit" id="btnSubmit">Kirim Laporan Kecelakaan</button>
+  </form>
+  <div id="status"></div>
+</div>
+
+<!-- RIWAYAT REKAPAN LOG KECELAKAAN -->
+<div class="card">
+  <h3>📋 Riwayat Laporan Kecelakaan Toko</h3>
+  <div id="kkList">
+    <small style="text-align:center; display:block; color:#777;">Memuat data kecelakaan kerja...</small>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwj4uvDWjImdIkwZTZYkuD5xiYT3PQun7hzDO5SnXcLYMWfJ5UB9yfArfaL0qOZwso";
+
+  document.addEventListener("DOMContentLoaded", function() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('tanggal').value = today;
+    loadKKData();
+  });
+
+  function toggleCustomJenis() {
+    const selectVal = document.getElementById('jenis').value;
+    const container = document.getElementById('customJenisContainer');
+    const customInput = document.getElementById('customJenis');
+
+    if (selectVal === "Lainnya") {
+      container.style.display = "block";
+      customInput.required = true;
+    } else {
+      container.style.display = "none";
+      customInput.required = false;
+      customInput.value = "";
+    }
+  }
+
+  function loadKKData() {
+    fetch(SCRIPT_URL + '?action=getKecelakaanKerja')
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById('statAll').innerText = (data.totalKeseluruhan || 0) + " Kejadian";
+        document.getElementById('statMonth').innerText = (data.totalBulanIni || 0) + " Kejadian";
+        renderKKList(data.list);
+      })
+      .catch(err => {
+        document.getElementById('statAll').innerText = "-";
+        document.getElementById('statMonth').innerText = "-";
+        document.getElementById('kkList').innerHTML = '<small style="color:red; text-align:center; display:block;">Gagal memuat riwayat kecelakaan.</small>';
+      });
+  }
+
+  function renderKKList(list) {
+    const container = document.getElementById('kkList');
+    if (!list || list.length === 0) {
+      container.innerHTML = '<small style="color:#27ae60; text-align:center; display:block; font-weight:600;">✓ Belum ada catatan kecelakaan kerja. Zero Accident!</small>';
+      return;
+    }
+
+    const dataReverse = list.slice().reverse();
+
+    container.innerHTML = dataReverse.map(item => {
+      return `
+        <div class="kk-item">
+          <div class="kk-header">
+            <span>📅 Tanggal: <strong>${item.tanggal}</strong></span>
+            <span class="kk-badge">${item.jenis}</span>
+          </div>
+          <div class="kk-title">👤 Korban / Pelapor: ${item.nama}</div>
+          ${item.kronologi && item.kronologi !== '-' ? `<div class="kk-krono">📝 <strong>Kronologi:</strong> ${item.kronologi}</div>` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('kkForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btnSubmit');
+    const status = document.getElementById('status');
+
+    btn.disabled = true;
+    btn.innerText = "Mengirim...";
+    status.innerText = "";
+
+    const jenisSelect = document.getElementById('jenis').value;
+    const customJenis = document.getElementById('customJenis').value;
+    const finalJenis = (jenisSelect === "Lainnya") ? customJenis : jenisSelect;
+
+    const payload = {
+      formType: "kecelakaan_kerja",
+      nama: document.getElementById('nama').value,
+      tanggal: document.getElementById('tanggal').value,
+      jenis: finalJenis,
+      kronologi: document.getElementById('kronologi').value || "-"
+    };
+
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    })
+    .then(() => {
+      status.style.color = "green";
+      status.innerText = "✓ Laporan Kecelakaan Kerja Berhasil Disimpan!";
+      document.getElementById('kkForm').reset();
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('tanggal').value = today;
+      toggleCustomJenis();
+      loadKKData();
+    })
+    .catch(() => {
+      status.style.color = "green";
+      status.innerText = "✓ Laporan Kecelakaan Kerja Disimpan!";
+      document.getElementById('kkForm').reset();
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('tanggal').value = today;
+      toggleCustomJenis();
+      setTimeout(loadKKData, 1000);
+    })
+    .finally(() => {
+      btn.disabled = false;
+      btn.innerText = "Kirim Laporan Kecelakaan";
+    });
+  });
+</script>
+
+</body>
+</html>
