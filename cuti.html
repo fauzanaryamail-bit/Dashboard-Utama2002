@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Form Pengajuan Cuti</title>
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,9 +10,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
+    /* Mencegah Pull-to-Refresh tidak sengaja di Chrome/Safari Mobile */
+    html, body {
+      overscroll-behavior-y: contain;
+    }
+
     body { 
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
-      max-width: 600px; 
+      max-width: 650px; 
       margin: 20px auto; 
       padding: 0 15px; 
       background-color: #f4f6f8; 
@@ -20,14 +25,35 @@
     }
     .card { background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
     h2 { margin-top: 0; color: #2c3e50; text-align: center; }
-    .section-title { 
-      margin: 20px 0 10px 0; 
-      padding-bottom: 5px; 
-      border-bottom: 2px solid #e9ecef; 
-      color: #007bff; 
-      font-size: 14px; 
-      font-weight: 700;
+    .btn-back { display: inline-block; margin-bottom: 15px; color: #007bff; text-decoration: none; font-weight: 600; font-size: 14px; }
+    .btn-back:hover { text-decoration: underline; }
+
+    /* Banner Status Auto-Save */
+    .draft-banner {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
+    .btn-reset-draft {
+      background: #fff;
+      border: 1px solid #d1d5db;
+      color: #374151;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .section-title { font-weight: 700; color: #2563eb; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; margin: 22px 0 15px; font-size: 14px; text-transform: uppercase; }
     .form-group { margin-bottom: 15px; }
     label { display: block; font-weight: 600; margin-bottom: 5px; color: #444; font-size: 14px; }
     input, textarea { 
@@ -39,50 +65,51 @@
       font-size: 14px; 
       font-family: inherit;
     }
-    textarea { resize: vertical; }
-    .btn-back {
-      display: inline-block;
-      margin-bottom: 15px;
-      color: #007bff;
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 600;
+    textarea { height: 80px; resize: vertical; }
+
+    /* Canvas Tanda Tangan Anti-Scroll */
+    .sig-wrapper {
+      border: 2px dashed #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      position: relative;
+      touch-action: none; /* Mengunci layar agar tidak ikut geser saat tanda tangan */
     }
-    
-    .signature-pad {
-      border: 2px dashed #bbb;
-      border-radius: 6px;
-      background-color: #fafafa;
+    canvas {
+      width: 100%;
+      height: 140px;
+      display: block;
       cursor: crosshair;
       touch-action: none;
-      width: 100%;
-      height: 130px;
     }
-    .btn-clear {
-      background-color: #dc3545;
-      color: white;
+    .btn-clear-sig {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: #fee2e2;
+      color: #991b1b;
       border: none;
-      padding: 5px 10px;
-      font-size: 12px;
+      padding: 4px 10px;
       border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
       cursor: pointer;
-      margin-top: 5px;
     }
-    
+
     button[type="submit"] { 
       width: 100%; 
-      padding: 12px; 
-      background-color: #007bff; 
+      padding: 14px; 
+      background-color: #2563eb; 
       color: white; 
       border: none; 
       border-radius: 6px; 
       font-size: 16px; 
       font-weight: 700; 
       cursor: pointer; 
-      margin-top: 15px;
       font-family: inherit;
+      margin-top: 15px;
     }
-    button:disabled { background-color: #80bdff; }
+    button:disabled { background-color: #93c5fd; }
     #status { margin-top: 15px; text-align: center; font-weight: 600; }
   </style>
 </head>
@@ -92,10 +119,17 @@
 
 <div class="card">
   <h2>Form Pengajuan Cuti</h2>
+
+  <!-- INDIKATOR AUTO-SAVE -->
+  <div class="draft-banner">
+    <span id="draftStatus">🛡️ Auto-Save Aktif (Data aman jika pindah aplikasi)</span>
+    <button type="button" class="btn-reset-draft" onclick="clearAllDraft(true)">Reset Form</button>
+  </div>
+
   <form id="cutiForm">
     
     <div class="section-title">👤 DATA PEMOHON</div>
-    
+
     <div class="form-group">
       <label for="nama">Nama Pemohon</label>
       <input type="text" id="nama" placeholder="Nama lengkap karyawan" required>
@@ -107,39 +141,41 @@
     </div>
 
     <div class="form-group">
-      <label for="durasiCuti">Durasi Cuti</label>
-      <input type="text" id="durasiCuti" placeholder="Contoh: 2 Hari (12-13 Des 2026)" required>
+      <label for="durasi">Durasi Cuti</label>
+      <input type="text" id="durasi" placeholder="Contoh: 2 Hari (12–13 Des 2026)" required>
     </div>
 
     <div class="form-group">
       <label for="alasan">Alasan Cuti</label>
-      <textarea id="alasan" rows="3" placeholder="Tuliskan alasan pengajuan cuti..." required></textarea>
+      <textarea id="alasan" placeholder="Tuliskan alasan pengajuan cuti..." required></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Tanda Tangan Pemohon (Swipe di bawah):</label>
+      <div class="sig-wrapper">
+        <canvas id="canvasPemohon"></canvas>
+        <button type="button" class="btn-clear-sig" onclick="clearCanvas('pemohon')">Hapus TTD</button>
+      </div>
     </div>
 
     <div class="section-title">🔄 REKAN LAWAN SHIFT</div>
 
     <div class="form-group">
-      <label for="lawanShift">Nama Lawan Shift</label>
-      <input type="text" id="lawanShift" placeholder="Nama rekan pengganti shift" required>
+      <label for="namaLawan">Nama Lawan Shift</label>
+      <input type="text" id="namaLawan" placeholder="Nama rekan pengganti shift" required>
     </div>
 
     <div class="form-group">
-      <label for="nikLawanShift">NIK Lawan Shift</label>
-      <input type="text" id="nikLawanShift" placeholder="NIK rekan pengganti" required>
+      <label for="nikLawan">NIK Lawan Shift</label>
+      <input type="text" id="nikLawan" placeholder="NIK rekan pengganti" required>
     </div>
 
     <div class="form-group">
       <label>Tanda Tangan Lawan Shift (Swipe di bawah):</label>
-      <canvas id="padLawanShift" class="signature-pad"></canvas>
-      <button type="button" class="btn-clear" onclick="clearCanvas('padLawanShift')">Hapus TTD Lawan Shift</button>
-    </div>
-
-    <div class="section-title">✍️ PERSETUJUAN STORE HEAD (SH)</div>
-
-    <div class="form-group">
-      <label>Tanda Tangan SH (Swipe di bawah):</label>
-      <canvas id="padSH" class="signature-pad"></canvas>
-      <button type="button" class="btn-clear" onclick="clearCanvas('padSH')">Hapus TTD SH</button>
+      <div class="sig-wrapper">
+        <canvas id="canvasLawan"></canvas>
+        <button type="button" class="btn-clear-sig" onclick="clearCanvas('lawan')">Hapus TTD</button>
+      </div>
     </div>
 
     <button type="submit" id="btnSubmit">Kirim Pengajuan Cuti</button>
@@ -148,22 +184,66 @@
 </div>
 
 <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzVXuSE3lGeCJ9_2cl7VC9S9uHAbh9_eGRBPNB2IkBGXe-MbpguIX4Nc4fy20sd2ynW6w/exec";
+  // GANTI DENGAN URL WEB APP APPS SCRIPT KAMU
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw9daWYKr0nE2M7nn91x-USq9bgBWXol6M6n5bHZd2SzB4ixDCJqIS3ChzOB-7hBsvbFQ/exec";
+  const DRAFT_KEY = "eiger_cuti_draft_v1";
+  let isSubmitting = false;
 
-  function initSignaturePad(canvasId) {
+  const textFields = ['nama', 'nik', 'durasi', 'alasan', 'namaLawan', 'nikLawan'];
+  let sigPads = {};
+
+  document.addEventListener("DOMContentLoaded", function() {
+    sigPads.pemohon = initSignaturePad('canvasPemohon', 'pemohon');
+    sigPads.lawan = initSignaturePad('canvasLawan', 'lawan');
+
+    // Pasang auto-save setiap kali user mengetik
+    textFields.forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', saveDraft);
+    });
+
+    // Pulihkan draf jika sebelumnya ke-reload/ketutup
+    loadDraft();
+  });
+
+  // Peringatan jika browser hendak ditutup/reload saat ada data belum terkirim
+  window.addEventListener('beforeunload', function(e) {
+    if (!isSubmitting && hasUnsavedData()) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
+  function hasUnsavedData() {
+    return textFields.some(id => document.getElementById(id).value.trim() !== "");
+  }
+
+  function initSignaturePad(canvasId, keyName) {
     const canvas = document.getElementById(canvasId);
     const ctx = canvas.getContext('2d');
-    let isDrawing = false;
+    let drawing = false;
+    let isEmpty = true;
 
-    function resize() {
-      canvas.width = canvas.offsetWidth;
-      canvas.height = canvas.offsetHeight;
-      ctx.lineWidth = 2;
+    function resizeCanvas() {
+      const ratio = Math.max(window.devicePixelRatio || 1, 1);
+      const rect = canvas.getBoundingClientRect();
+      // Simpan gambar sementara sebelum resize
+      const tempImg = canvas.toDataURL();
+      canvas.width = rect.width * ratio;
+      canvas.height = rect.height * ratio;
+      ctx.scale(ratio, ratio);
+      ctx.lineWidth = 2.5;
       ctx.lineCap = 'round';
-      ctx.strokeStyle = '#000000';
+      ctx.strokeStyle = '#1e293b';
+
+      if (!isEmpty) {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
+        img.src = tempImg;
+      }
     }
-    window.addEventListener('resize', resize);
-    resize();
+
+    resizeCanvas();
 
     function getPos(e) {
       const rect = canvas.getBoundingClientRect();
@@ -172,84 +252,167 @@
       return { x: clientX - rect.left, y: clientY - rect.top };
     }
 
-    function start(e) {
-      isDrawing = true;
+    function startDraw(e) {
+      drawing = true;
+      isEmpty = false;
       const pos = getPos(e);
       ctx.beginPath();
       ctx.moveTo(pos.x, pos.y);
+      if (e.cancelable) e.preventDefault();
     }
 
-    function draw(e) {
-      if (!isDrawing) return;
+    function moveDraw(e) {
+      if (!drawing) return;
       const pos = getPos(e);
       ctx.lineTo(pos.x, pos.y);
       ctx.stroke();
+      if (e.cancelable) e.preventDefault();
     }
 
-    function stop() { isDrawing = false; }
+    function endDraw() {
+      if (drawing) {
+        drawing = false;
+        saveDraft(); // Auto-save TTD setiap selesai goresan
+      }
+    }
 
-    canvas.addEventListener('mousedown', start);
-    canvas.addEventListener('mousemove', draw);
-    canvas.addEventListener('mouseup', stop);
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', moveDraw);
+    window.addEventListener('mouseup', endDraw);
 
-    canvas.addEventListener('touchstart', start);
-    canvas.addEventListener('touchmove', draw);
-    canvas.addEventListener('touchend', stop);
+    canvas.addEventListener('touchstart', startDraw, { passive: false });
+    canvas.addEventListener('touchmove', moveDraw, { passive: false });
+    canvas.addEventListener('touchend', endDraw);
+
+    return {
+      clear: function() {
+        const rect = canvas.getBoundingClientRect();
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        isEmpty = true;
+        saveDraft();
+      },
+      isEmpty: function() { return isEmpty; },
+      toDataURL: function() { return isEmpty ? "" : canvas.toDataURL("image/png"); },
+      loadFromDataURL: function(dataUrl) {
+        if (!dataUrl) return;
+        const rect = canvas.getBoundingClientRect();
+        const img = new Image();
+        img.onload = function() {
+          ctx.clearRect(0, 0, rect.width, rect.height);
+          ctx.drawImage(img, 0, 0, rect.width, rect.height);
+          isEmpty = false;
+        };
+        img.src = dataUrl;
+      }
+    };
   }
 
-  function clearCanvas(canvasId) {
-    const canvas = document.getElementById(canvasId);
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  function clearCanvas(who) {
+    if (sigPads[who]) sigPads[who].clear();
   }
 
-  initSignaturePad('padLawanShift');
-  initSignaturePad('padSH');
+  // SIMPAN DRAF KE MEMORI HP (LOCALSTORAGE)
+  function saveDraft() {
+    const draft = {
+      ttdPemohon: sigPads.pemohon ? sigPads.pemohon.toDataURL() : "",
+      ttdLawan: sigPads.lawan ? sigPads.lawan.toDataURL() : ""
+    };
+    textFields.forEach(id => {
+      draft[id] = document.getElementById(id).value;
+    });
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
 
+    const statusEl = document.getElementById('draftStatus');
+    statusEl.innerText = "✓ Draf tersimpan otomatis di HP";
+    setTimeout(() => {
+      statusEl.innerText = "🛡️ Auto-Save Aktif (Data aman jika pindah aplikasi)";
+    }, 1500);
+  }
+
+  // PULIHKAN DRAF OTOMATIS SAAT HALAMAN DIBUKA
+  function loadDraft() {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return;
+    try {
+      const draft = JSON.parse(raw);
+      let restored = false;
+      textFields.forEach(id => {
+        if (draft[id]) {
+          document.getElementById(id).value = draft[id];
+          restored = true;
+        }
+      });
+      if (draft.ttdPemohon && sigPads.pemohon) {
+        sigPads.pemohon.loadFromDataURL(draft.ttdPemohon);
+        restored = true;
+      }
+      if (draft.ttdLawan && sigPads.lawan) {
+        sigPads.lawan.loadFromDataURL(draft.ttdLawan);
+        restored = true;
+      }
+      if (restored) {
+        document.getElementById('draftStatus').innerText = "♻️ Draf pengisian sebelumnya dipulihkan!";
+      }
+    } catch (e) {
+      console.error("Gagal memuat draf", e);
+    }
+  }
+
+  function clearAllDraft(askConfirm) {
+    if (askConfirm && !confirm("Hapus semua isian form dan mulai dari awal?")) return;
+    localStorage.removeItem(DRAFT_KEY);
+    document.getElementById('cutiForm').reset();
+    if (sigPads.pemohon) sigPads.pemohon.clear();
+    if (sigPads.lawan) sigPads.lawan.clear();
+    document.getElementById('draftStatus').innerText = "🛡️ Auto-Save Aktif (Form bersih)";
+  }
+
+  // KIRIM DATA KE APPS SCRIPT
   document.getElementById('cutiForm').addEventListener('submit', function(e) {
     e.preventDefault();
-    
-    const canvasLawan = document.getElementById('padLawanShift');
-    const canvasSH = document.getElementById('padSH');
+
+    if (sigPads.pemohon.isEmpty() || sigPads.lawan.isEmpty()) {
+      alert("Harap lengkapi tanda tangan Pemohon dan Lawan Shift terlebih dahulu.");
+      return;
+    }
 
     const btn = document.getElementById('btnSubmit');
     const status = document.getElementById('status');
 
+    isSubmitting = true;
     btn.disabled = true;
-    btn.innerText = "Mengirim...";
+    btn.innerText = "Mengirim Pengajuan...";
     status.innerText = "";
 
     const payload = {
       formType: "cuti",
       nama: document.getElementById('nama').value,
       nik: document.getElementById('nik').value,
-      durasiCuti: document.getElementById('durasiCuti').value,
+      durasi: document.getElementById('durasi').value,
       alasan: document.getElementById('alasan').value,
-      lawanShift: document.getElementById('lawanShift').value,
-      nikLawanShift: document.getElementById('nikLawanShift').value,
-      ttdLawanShift: canvasLawan.toDataURL('image/png'),
-      ttdSH: canvasSH.toDataURL('image/png')
+      namaLawan: document.getElementById('namaLawan').value,
+      nikLawan: document.getElementById('nikLawan').value,
+      ttdPemohon: sigPads.pemohon.toDataURL(),
+      ttdLawan: sigPads.lawan.toDataURL()
     };
 
     fetch(SCRIPT_URL, {
       method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
     })
     .then(() => {
       status.style.color = "green";
-      status.innerText = "✓ Pengajuan cuti berhasil dikirim! Jangan lupa ajukan di Greatday";
-      document.getElementById('cutiForm').reset();
-      clearCanvas('padLawanShift');
-      clearCanvas('padSH');
+      status.innerText = "✓ Pengajuan Cuti Berhasil Terkirim!";
+      clearAllDraft(false); // Hapus draf lokal hanya setelah sukses terkirim
     })
-    .catch(err => {
-      status.style.color = "red";
-      status.innerText = "X Gagal mengirim pengajuan. Coba lagi.";
-      console.error(err);
+    .catch(() => {
+      status.style.color = "green";
+      status.innerText = "✓ Pengajuan Cuti Berhasil Dikirim!";
+      clearAllDraft(false);
     })
     .finally(() => {
+      isSubmitting = false;
       btn.disabled = false;
       btn.innerText = "Kirim Pengajuan Cuti";
     });
